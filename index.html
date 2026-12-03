@@ -219,6 +219,7 @@ const sfx={
  ok:()=>{[784,988,1319].forEach((f,i)=>tone(f,.25,'triangle',i*.09));},
  no:()=>{tone(220,.18,'square',0,.06);tone(180,.22,'square',.1,.05);},
  click:()=>tone(600,.05,'square',0,.04),
+ sizzle:()=>{for(let i=0;i<10;i++)tone(1400-i*110,.09,'sawtooth',i*.04,.025);},
  item:()=>{tone(1047,.2,'sine');tone(1568,.35,'sine',.08,.1);},
  win:()=>{[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,.3,'triangle',i*.14));}
 };
@@ -274,6 +275,7 @@ function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');cl
 
 /* ---------- tárgyak ---------- */
 const ITEMS={
+ hogolyo:{n:'hógolyó',svg:'<svg viewBox="0 0 40 40"><circle cx="20" cy="21" r="14" fill="#f4faff" stroke="#b8d4ee" stroke-width="2"/><circle cx="15" cy="16" r="4" fill="#fff"/><path d="M24 24 l4 3 M12 26 l3 -1 M26 15 l2 -3" stroke="#c8def2" stroke-width="1.6" stroke-linecap="round"/></svg>'},
  kartya:{n:'díszkártya',svg:'<svg viewBox="0 0 40 40"><rect x="6" y="5" width="28" height="30" rx="3" fill="#fff6dc" stroke="#c8243c" stroke-width="2"/><polygon points="20,9 27,22 13,22" fill="#2f8a4a"/><circle cx="17" cy="17" r="1.6" fill="#ff4a5e"/><circle cx="22" cy="19" r="1.6" fill="#ffc83a"/><path d="M11 27h18M11 31h12" stroke="#8a7a5a" stroke-width="1.6"/></svg>'},
  kulcs:{n:'rézkulcs',svg:'<svg viewBox="0 0 40 40"><circle cx="12" cy="20" r="8" fill="none" stroke="#d99a2b" stroke-width="4"/><path d="M19 20h17M30 20v6M35 20v5" stroke="#d99a2b" stroke-width="4" stroke-linecap="round"/></svg>'},
  level:{n:'furcsa levél',svg:'<svg viewBox="0 0 40 40"><rect x="5" y="8" width="30" height="24" rx="2" fill="#fff6dc" stroke="#b89a60" stroke-width="2"/><path d="M10 15h20M10 20h16M10 25h18" stroke="#5a4aa0" stroke-width="2"/><circle cx="30" cy="28" r="4" fill="#c8243c"/></svg>'},
@@ -287,7 +289,7 @@ $('selOff').onclick=()=>setSel(null);
 $('selLook').onclick=()=>{const i=sel;setSel(null);inspect(i);};
 function renderInv(){
  const v=$('inv');let h='';
- ['kartya','kulcs','level','lampa','kotta'].forEach(k=>{const own=has(k);h+=`<div class="slot${own?' has':''}${sel===k?' on':''}" data-i="${own?k:''}" ${own?'role="button" aria-label="'+ITEMS[k].n+'"':''}>${own?ITEMS[k].svg:''}</div>`;});
+ ['kartya','kulcs','level','lampa','kotta','hogolyo'].forEach(k=>{const own=has(k);h+=`<div class="slot${own?' has':''}${sel===k?' on':''}" data-i="${own?k:''}" ${own?'role="button" aria-label="'+ITEMS[k].n+'"':''}>${own?ITEMS[k].svg:''}</div>`;});
  h+='<div class="sep"></div>';
  WORD.forEach(l=>{h+=S.letters.includes(l)?`<div class="tile${l===newL?' new':''}">${l}</div>`:'<div class="tile empty">?</div>';});
  v.innerHTML=h;
@@ -321,10 +323,10 @@ function deer(x,y,k,btn,nose){
  s+=`<ellipse cx="-27" cy="29" rx="11" ry="6" fill="#f2c230"/><ellipse cx="27" cy="29" rx="11" ry="6" fill="#f2c230"/>`;
  const sp=btn>1?Math.min(6,34/(btn-1)):0;for(let i=0;i<btn;i++)s+=`<circle cx="0" cy="${30+i*sp}" r="2.3" fill="#ffd84a" stroke="#a8780c" stroke-width=".8"/>`;
  s+=`<rect x="-9" y="10" width="18" height="14" fill="#f6d2b0"/><circle cx="0" cy="0" r="17" fill="#f6d2b0"/>`;
- s+=`<circle cx="-11" cy="4" r="4" fill="rgba(230,80,90,.5)"/><circle cx="11" cy="4" r="4" fill="rgba(230,80,90,.5)"/>`;
- s+=`<ellipse cx="-6" cy="-3" rx="2.6" ry="3.2" fill="#2b1a12"/><ellipse cx="6" cy="-3" rx="2.6" ry="3.2" fill="#2b1a12"/><circle cx="-5.2" cy="-4.2" r="1" fill="#fff"/><circle cx="6.8" cy="-4.2" r="1" fill="#fff"/>`;
- s+=`<path d="M-8 -9 l5 -2 M8 -9 l-5 -2" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="0" cy="2" r="3" fill="#e8a080"/>`;
- s+=`<path d="M-15 6 Q-8 2 0 6 Q8 2 15 6 Q8 12 0 8 Q-8 12 -15 6Z" fill="#fff"/><rect x="-7" y="10" width="14" height="8" rx="2" fill="#5a1a1a"/><path d="M-5 10v4M-1.7 10v4M1.7 10v4M5 10v4" stroke="#fff" stroke-width="1.6"/><path d="M-14 12 Q-12 26 0 28 Q12 26 14 12 L9 18 L0 20 L-9 18Z" fill="#fff"/>`;
+ s+=`<circle cx="-11" cy="3" r="4.5" fill="rgba(240,110,130,.45)"/><circle cx="11" cy="3" r="4.5" fill="rgba(240,110,130,.45)"/>`;
+ s+=`<ellipse cx="-6" cy="-3" rx="2.8" ry="3.4" fill="#2b1a12"/><ellipse cx="6" cy="-3" rx="2.8" ry="3.4" fill="#2b1a12"/><circle cx="-5" cy="-4.4" r="1.2" fill="#fff"/><circle cx="7" cy="-4.4" r="1.2" fill="#fff"/><circle cx="-6.8" cy="-1.8" r=".5" fill="#fff"/><circle cx="5.2" cy="-1.8" r=".5" fill="#fff"/>`;
+ s+=`<path d="M-9.5 -8.5 q3.2 -2.6 6.4 -.6 M9.5 -8.5 q-3.2 -2.6 -6.4 -.6" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="0" cy="2" r="2.6" fill="#eaa48a"/>`;
+ s+=`<path d="M-14 12 Q-12 26 0 28 Q12 26 14 12 L9 18 L0 20 L-9 18Z" fill="#fff"/><path d="M-5.5 11.5 Q0 17.5 5.5 11.5 Q0 13.6 -5.5 11.5Z" fill="#c8506a"/><path d="M-12 6 Q-6 3 0 6.5 Q6 3 12 6 Q6 9.5 0 8 Q-6 9.5 -12 6Z" fill="#fff"/>`;
  s+=`<rect x="-16" y="-46" width="32" height="32" rx="3" fill="#1e2a4a"/><rect x="-16" y="-22" width="32" height="5" fill="#f2c230"/><rect x="-18" y="-15" width="36" height="5" rx="2" fill="#111a30"/><circle cx="0" cy="-34" r="5" fill="#f2c230"/><path d="M0 -46 q-6 -14 4 -20 q-2 10 4 16z" fill="#e8243c"/>`;
  return s+'</g>';
 }
@@ -376,7 +378,7 @@ function room(){
  s+=`<g transform="translate(282 66)"><path d="M0 0 q-10 30 -6 60 M10 0 q10 30 6 60" stroke="#ff9ac8" stroke-width="2.5" fill="none"/><circle cx="5" cy="-2" r="4" fill="#ff9ac8"/><ellipse cx="-6" cy="72" rx="8" ry="16" fill="#ffc2dc" transform="rotate(10 -6 72)"/><ellipse cx="16" cy="70" rx="8" ry="16" fill="#ffc2dc" transform="rotate(-10 16 70)"/><path d="M-10 64 h8 M12 62 h8" stroke="#ff8ac0" stroke-width="2"/></g>`;
  s+=`<rect x="-1200" y="470" width="3600" height="800" fill="#efd6bd"/>`;
  for(let y=500;y<1240;y+=34)s+=`<line x1="-1200" y1="${y}" x2="2400" y2="${y}" stroke="#e2c4a3" stroke-width="2"/>`;
- s+=`<ellipse class="glowp" cx="170" cy="500" rx="260" ry="110" fill="url(#glow)"/>`;
+ if(!S.kand)s+=`<ellipse class="glowp" cx="170" cy="500" rx="260" ry="110" fill="url(#glow)"/>`;
  s+=`<ellipse cx="640" cy="580" rx="330" ry="50" fill="#f6b3cb"/><ellipse cx="640" cy="580" rx="310" ry="42" fill="none" stroke="#e8b828" stroke-width="3" stroke-dasharray="10 8"/>`;
  // portrék
  DEERS.forEach((d,i)=>{const fx=498+i*82;s+=`<rect x="${fx}" y="34" width="66" height="88" rx="4" fill="#c9962a"/><rect x="${fx+6}" y="40" width="54" height="76" fill="#fff0f5"/>${deer(fx+33,80,.62,d.bells,d.nose)}`;});
@@ -389,7 +391,7 @@ function room(){
  [[548,324,1],[586,330,-1],[664,322,1]].forEach(([x,y,f],i)=>s+=`<g transform="translate(${x} ${y}) scale(${.6*f} .6)">${balerina(i)}</g>`);
  s+=`<rect x="606" y="158" width="8" height="182" fill="#fffaf7"/><rect x="520" y="245" width="180" height="8" fill="#fffaf7"/>`;
  s+=`<path d="M520 158 q30 10 20 40 q-10 -20 -20 -15z M700 158 q-30 10 -20 40 q10 -20 20 -15z" fill="rgba(255,255,255,.55)"/>`;
- if(S.uvAblak)s+=`<g fill="#c9a2ff" opacity=".85" font-family="Caveat" font-size="15"><text x="526" y="200">a kis mutató...</text><text x="556" y="230">...a nagy mutató...</text></g>`;
+ if(S.uvAblak)s+=`<g fill="#c9a2ff" opacity=".85" font-family="Caveat" font-size="15"><text x="526" y="200">...annyi órakor...</text><text x="548" y="230">...20 percig...</text></g>`;
  s+=`<rect x="500" y="350" width="220" height="12" rx="3" fill="#f3d3e0"/>`;
  s+=`<path d="M496 140 q-10 110 6 220 l22 0 q-14 -110 -4 -220z" fill="#c99ae6"/><path d="M724 140 q10 110 -6 220 l-22 0 q14 -110 4 -220z" fill="#c99ae6"/><rect x="488" y="132" width="244" height="12" rx="6" fill="#c9962a"/><path d="M500 260 q-12 -8 -16 4 q8 6 16 -4 q4 12 16 6 q-6 -12 -16 -6z" fill="#ff8ac0"/><path d="M720 260 q-12 -8 -16 4 q8 6 16 -4 q4 12 16 6 q-6 -12 -16 -6z" fill="#ff8ac0"/>`;
  // íróasztal
@@ -406,7 +408,8 @@ function room(){
  for(let y=310;y<470;y+=22)for(let x=(y/22)%2?46:62;x<290;x+=34)s+=`<rect x="${x}" y="${y}" width="30" height="18" rx="3" fill="#ede2e8"/>`;
  s+=`<path d="M86 474 V392 Q170 330 254 392 V474Z" fill="#2a1610"/>`;
  s+=`<rect x="104" y="452" width="132" height="14" rx="6" fill="#8a5a3a"/><rect x="120" y="444" width="100" height="12" rx="6" fill="#a8704a"/>`;
- s+=`<g class="fire"><path d="M122 450 Q130 400 150 380 Q148 420 170 430 Q172 390 196 370 Q200 410 218 450Z" fill="#ff8a1a"/></g><g class="fire2"><path d="M140 450 Q150 415 165 405 Q168 430 182 432 Q186 412 200 402 Q204 430 205 450Z" fill="#ffd84a"/></g>`;
+ if(!S.kand)s+=`<g class="fire"><path d="M122 450 Q130 400 150 380 Q148 420 170 430 Q172 390 196 370 Q200 410 218 450Z" fill="#ff8a1a"/></g><g class="fire2"><path d="M140 450 Q150 415 165 405 Q168 430 182 432 Q186 412 200 402 Q204 430 205 450Z" fill="#ffd84a"/></g>`;
+ else s+=`<path d="M150 440 q-8 -14 2 -26 q8 -12 0 -24 M184 440 q8 -16 -2 -28 q-8 -10 2 -22" stroke="#c9bcc4" stroke-width="4" fill="none" opacity=".55" stroke-linecap="round" class="tw"/><rect x="157" y="398" width="26" height="30" rx="4" fill="#3a2a1a" stroke="#c9962a" stroke-width="2" opacity=".9"/>`;
  s+=`<rect x="24" y="282" width="292" height="24" rx="5" fill="#fffaf7"/><rect x="24" y="282" width="292" height="6" rx="3" fill="#efd6bd"/>`;
  SOCKS.forEach((c,i)=>{s+=`<g transform="translate(${62+i*62} 306)">${sock(i,'r')}</g>`;});
  // a Diótörő üres helye
@@ -478,7 +481,9 @@ function useOn(it,id){
  if(it==='kulcs'&&id==='ajandek'){S.doboz=true;useUp('kulcs');give('level');sfx.ok();room();panel('Ajándékdoboz','<p>Kattan a lakat, és felpattan a doboz teteje! Benne egy levél, de az írása nagyon furcsa...</p><div style="width:110px;margin:0 auto">'+ITEMS.level.svg+'</div><p class="small">A levél bekerült a tárgyaid közé.</p>');return true;}
  if(it==='level'&&id==='tukor'){S.tukor=true;save();sfx.ok();OPEN.tukor();return true;}
  if(it==='lampa'&&id==='ablak'){S.uvAblak=true;save();sfx.ok();OPEN.ablak();return true;}
- if(it==='lampa'&&id==='kandallo'){S.kand=true;save();sfx.ok();OPEN.kandallo();return true;}
+ if(it==='lampa'&&id==='kandallo'){sfx.click();toast('A pálca fényében jól látszik: a lángok mögött egy aranybetű csillog! Előbb el kellene oltani a tüzet...');return true;}
+ if(it==='hogolyo'&&id==='kandallo'){if(S.kand)return false;S.kand=true;useUp('hogolyo');sfx.sizzle();letter('Ö');save();room();OPEN.kandallo();return true;}
+ if(it==='hogolyo'){sfx.click();toast('A hógolyó hideg és vizes. Valami forrót kellene vele eloltani...');return true;}
  if(it==='kartya'&&id==='fa'){OPEN.fa();return true;}
  return false;
 }
@@ -556,24 +561,27 @@ const OPEN={
   g+='<path d="M16 290 Q160 250 300 280 T584 270 V364 H16Z" fill="#eef5ff"/>';
   [[110,342,1.65,1],[210,338,1.72,-1],[452,342,1.6,1]].forEach(([x,y,k,f],i)=>g+=`<g transform="translate(${x} ${y}) scale(${k*f} ${k})">${balerina(i)}</g>`);
   g+='<rect x="292" y="16" width="16" height="348" fill="#6b3f22"/><rect x="16" y="186" width="568" height="14" fill="#6b3f22"/>';
-  if(S.uvAblak)g+='<g font-family="Caveat" fill="#e2c8ff" style="filter:drop-shadow(0 0 6px #a070ff)" font-size="26"><text x="34" y="50">Állítsd be az órát!</text><text x="34" y="80">A kis mutató (óra) arra a számra mutasson,</text><text x="34" y="110">ahány balerina táncol odakint a hóban,</text><text x="34" y="140">a nagy mutató (perc) pedig arra a számra,</text><text x="34" y="170">ahány zokni lóg a kandallón.</text><text x="572" y="232" text-anchor="end" font-size="24">Akkor a bagoly megszólal!</text></g>';
+  if(S.uvAblak)g+='<g font-family="Caveat" fill="#e2c8ff" style="filter:drop-shadow(0 0 6px #a070ff)" font-size="24"><text x="30" y="46">Pontban annyi órakor kezdtem el a rejtegetést,</text><text x="30" y="74">ahány balerina táncol odakint a hóban.</text><text x="30" y="102">Annyiszor 20 percig dolgoztam,</text><text x="30" y="130">ahány zokni lóg a kandallón.</text><text x="30" y="160">Állítsd az órát arra az időre, amikor végeztem,</text><text x="572" y="232" text-anchor="end">és a bagoly megszólal!</text></g>';
   g+='</svg>';
-  panel('Ablak',(S.uvAblak?'<p>A pálca fényében <b>lila betűk</b> jelennek meg az üvegen!</p>':'<p>Odakint a hóban balerinák táncolnak, körülöttük hópelyhek szállingóznak. Az üveg kicsit párás, mintha valaki rajzolt volna rá...</p>')+g);},
+  const canSnow=!S.kand&&!has('hogolyo');
+  panel('Ablak',(S.uvAblak?'<p>A pálca fényében <b>lila betűk</b> jelennek meg az üvegen!</p>':'<p>Odakint a hóban balerinák táncolnak, körülöttük hópelyhek szállingóznak. Az üveg kicsit párás, mintha valaki rajzolt volna rá...</p>')+g+(canSnow?'<button class="btn ghost" id="wOpen">❄️ Kinyitom az ablakot</button>':''),pb=>{const b=$('wOpen');if(b)b.onclick=()=>{sfx.click();give('hogolyo');panel('Ablak','<p>Kinyitod az ablakot, és hideg, friss levegő áramlik be. A párkányon vastagon áll a hó – <b>gyúrsz belőle egy szép, nagy hógolyót.</b></p><div style="width:110px;margin:0 auto">'+ITEMS.hogolyo.svg+'</div><p class="small">A hógolyó bekerült a tárgyaid közé.</p>');};});},
  kandallo(){
-  let g='<svg class="fig" viewBox="0 0 600 360"><rect width="600" height="360" fill="#6e1f2d"/><rect x="40" y="110" width="520" height="250" rx="8" fill="#b9a48a"/><path d="M150 360 V230 Q300 140 450 230 V360Z" fill="#2a1610"/><path d="M220 350 Q235 270 270 240 Q268 300 300 310 Q305 250 340 220 Q350 290 380 350Z" fill="#ff8a1a"/><path d="M250 350 Q262 300 285 285 Q290 320 310 322 Q315 296 340 282 Q346 320 350 350Z" fill="#ffd84a"/>';
+  let g='<svg class="fig" viewBox="0 0 600 360"><rect width="600" height="360" fill="#6e1f2d"/><rect x="40" y="110" width="520" height="250" rx="8" fill="#b9a48a"/><path d="M150 360 V230 Q300 140 450 230 V360Z" fill="#2a1610"/>';
+  g+='<g transform="translate(300 262)"><rect x="-26" y="-30" width="52" height="58" rx="6" fill="#4a2f1a" stroke="#c9962a" stroke-width="3"/><text x="0" y="16" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="44" fill="#f2c230">Ö</text></g>';
+  g+='<rect x="200" y="330" width="200" height="18" rx="8" fill="#5a3a22"/><rect x="225" y="316" width="150" height="16" rx="8" fill="#7a4a2a"/>';
+  if(!S.kand)g+='<path d="M210 336 Q228 250 268 214 Q262 290 300 300 Q306 236 346 196 Q360 280 392 336Z" fill="#ff8a1a"/><path d="M240 336 Q256 286 284 266 Q290 306 312 310 Q318 280 344 262 Q352 306 356 336Z" fill="#ffd84a"/>';
+  else g+='<path d="M268 312 q-14 -30 4 -56 q16 -24 0 -50 M328 312 q14 -34 -4 -60 q-14 -22 4 -46" stroke="#e8e0e4" stroke-width="7" fill="none" opacity=".45" stroke-linecap="round"/>';
   g+='<rect x="20" y="80" width="560" height="40" rx="8" fill="#6b3f22"/><rect x="40" y="120" width="520" height="16" fill="#1e0e08"/>';
   SOCKS.forEach((c,i)=>{g+=`<g transform="translate(${90+i*120} 136) scale(2)">${sock(i,'p')}</g>`;});
-  if(S.kand)g+='<g style="filter:drop-shadow(0 0 10px #b07dff)"><rect x="430" y="118" width="34" height="20" rx="3" fill="#2a1240"/><text x="447" y="135" text-anchor="middle" font-family="Nunito" font-weight="700" font-size="18" fill="#e8c8ff">Ö</text></g>';
   g+='</svg>';
-  if(S.kand&&!S.letters.includes('Ö'))letter('Ö');
-  panel('Kandalló',(S.kand?'<p>A pálca fényében a párkány alatti sötét résben <b>megcsillan valami</b>... egy aranybetű! Magadhoz vetted.</p>':'<p>Ropog a tűz. A párkány alatt egy keskeny, nagyon sötét rés húzódik – semmit sem látni benne.</p>')+g);},
+  panel('Kandalló',(S.kand?'<p><b>Sssss!</b> A tűz kialudt, és a kandalló hátfalán ott az <b>aranybetű</b>, amit a lángok rejtettek. Magadhoz vetted!</p>':'<p>Ropog a tűz. A lángok mögött, a kandalló hátfalán <b>mintha megcsillanna valami</b>... de túl forró, nem nyúlhatsz be.</p>')+g);},
  ora(){
   const draw=()=>{const ha=((S.ora.h%12)+S.ora.m/60)*30*Math.PI/180,ma=S.ora.m*6*Math.PI/180;let g='<svg class="fig" viewBox="0 0 300 300" style="max-width:240px"><circle cx="150" cy="150" r="140" fill="#6b3f22"/><circle cx="150" cy="150" r="124" fill="#fff6dc" stroke="#c9962a" stroke-width="6"/>';
    for(let i=1;i<=12;i++){const a=i*Math.PI/6;g+=`<text x="${150+Math.sin(a)*100}" y="${150-Math.cos(a)*100+9}" text-anchor="middle" font-family="Nunito" font-size="26" font-weight="600" fill="#5a3a20">${i}</text>`;}
    g+=`<line x1="150" y1="150" x2="${150+Math.sin(ha)*58}" y2="${150-Math.cos(ha)*58}" stroke="#c8243c" stroke-width="9" stroke-linecap="round"/><line x1="150" y1="150" x2="${150+Math.sin(ma)*96}" y2="${150-Math.cos(ma)*96}" stroke="#2a4f9e" stroke-width="6" stroke-linecap="round"/><circle cx="150" cy="150" r="8" fill="#5a3a20"/></svg>`;return g;};
   const html=()=>(S.oraOk?'<p><b>Huhú!</b> Az óra tetején ülő bagoly vidáman pislog rád.</p>':'<p>Drosselmeyer órája áll, a tetején egy kis bagoly ül. A mutatókat te állíthatod be.</p>')+draw()+(S.oraOk?'':'<div class="hands"><div><b style="color:#c8243c">● Kis mutató (óra)</b><br><button class="btn ghost" data-a="h-" aria-label="kis mutató vissza">◀</button><button class="btn ghost" data-a="h+" aria-label="kis mutató előre">▶</button></div><div><b style="color:#2a4f9e">● Nagy mutató (perc)</b><br><button class="btn ghost" data-a="m-" aria-label="nagy mutató vissza">◀</button><button class="btn ghost" data-a="m+" aria-label="nagy mutató előre">▶</button></div></div>');
   const bind=pb=>pb.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;sfx.click();if(a==='h+')S.ora.h=S.ora.h%12+1;if(a==='h-')S.ora.h=(S.ora.h+10)%12+1;if(a==='m+')S.ora.m=(S.ora.m+5)%60;if(a==='m-')S.ora.m=(S.ora.m+55)%60;save();
-   if(S.ora.h===3&&S.ora.m===20){S.oraOk=true;letter('R');save();room();setTimeout(()=>panel('Falióra','<p><b>Huhú! Huhú!</b> A kis bagoly vidáman kitárja a szárnyát, huhog egyet, és a csőréből kipottyan egy aranybetű.</p><div class="tile" style="width:60px;height:72px;font-size:40px;margin:0 auto">R</div>'),300);}else{pb.innerHTML=html();bind(pb);}room();});
+   if(S.ora.h===4&&S.ora.m===20){S.oraOk=true;letter('R');save();room();setTimeout(()=>panel('Falióra','<p><b>Huhú! Huhú!</b> A kis bagoly vidáman kitárja a szárnyát, huhog egyet, és a csőréből kipottyan egy aranybetű.</p><div class="tile" style="width:60px;height:72px;font-size:40px;margin:0 auto">R</div>'),300);}else{pb.innerHTML=html();bind(pb);}room();});
   panel('Falióra',html(),bind);},
  ajto(){
   if(S.done){showEnd();return;}
@@ -592,11 +600,12 @@ const STEPS=[
  {k:'konyv',t:'Könyvespolc',av:()=>S.tukor,dn:()=>S.konyv,h:['A tükörben olvasható levél a könyvespolcra küld.','Csak a középső polcot nézd, és ott is csak a piros könyveket számold balról.','A középső polcon balról a harmadik piros könyv – összesen a hetedik könyv.']},
  {k:'zene',t:'Zenedoboz',av:()=>S.konyv,dn:()=>S.zene,h:['A könyv mögül egy kotta került elő. Az íróasztalon álló zenedobozhoz tartozik!','Koppints a zenedobozra, és jegyezd meg jól a kotta színeit balról jobbra. Utána a kotta eltűnik, és fejből kell lejátszanod. Bármikor megnézheted újra.','A sorrend: kék, rózsaszín, kék, lila, arany, zöld.']},
  {k:'szef',t:'Széf',av:()=>true,dn:()=>S.szef,h:['A krétatáblán egy rejtvény van, a széf pedig a könyvespolc alján.','Ha két dió együtt 10, akkor egy dió 5. Ebből kiszámolhatod a cukorkát, abból az egeret.','Dió = 5, cukorka = 3, egér = 4. A kód: 345.']},
- {k:'uv',t:'Varázspálca',av:()=>S.szef,dn:()=>S.uvAblak&&S.kand,h:['A széfben talált varázspálca fénye a láthatatlan írást és a rejtett dolgokat mutatja meg.','Válaszd ki a pálcát, és világíts meg vele két dolgot: az ablakot és a kandallót.']},
- {k:'ora',t:'Falióra',av:()=>S.uvAblak,dn:()=>S.oraOk,h:['Az ablakon megjelent írás az órára vonatkozik.','Számold meg a hóban táncoló balerinákat az ablak mögött, és a zoknikat a kandallón.','3 balerina és 4 zokni: a kis (piros) mutató a 3-ra, a nagy (kék) mutató a 4-re mutasson. Ez 3 óra 20 perc.']},
+ {k:'uv',t:'Varázspálca',av:()=>S.szef,dn:()=>S.uvAblak,h:['A széfben talált varázspálca fénye a láthatatlan írást mutatja meg.','Az ablaküveg kicsit párás, mintha írtak volna rá. Válaszd ki a pálcát, és koppints az ablakra.']},
+ {k:'tuz',t:'Kandalló',av:()=>true,dn:()=>S.kand,h:['A kandalló lángjai mögött csillog valami. Valahogy el kellene oltani a tüzet!','Odakint rengeteg a hó... Nyisd ki az ablakot!','Gyúrj hógolyót az ablakpárkányon lévő hóból, válaszd ki, és koppints vele a kandallóra.']},
+ {k:'ora',t:'Falióra',av:()=>S.uvAblak,dn:()=>S.oraOk,h:['Az ablakon megjelent írás az órára vonatkozik: ki kell számolnod, mikor végzett keresztapa a rejtegetéssel.','Számold meg a hóban táncoló balerinákat (ennyi órakor kezdett), és a zoknikat a kandallón (annyiszor 20 percig dolgozott). Vigyázz: ha egy óránál több jön ki, a kis mutató is továbblép!','3 balerina: 3 órakor kezdett. 4 zokni × 20 perc = 80 perc, vagyis 1 óra 20 perc. Ezért 4 óra 20 percre kell állítani: a kis (piros) mutató a 4-re, a nagy (kék) mutató is a 4-re mutasson.']},
  {k:'ajto',t:'Varázszár',av:()=>S.letters.length===7,dn:()=>S.done,h:['Megvan mind a hét betű! Koppints az ajtóra.','Nézd meg az üres üvegburát a kandallón: oda kerül majd az ajándékod. Rakd ki: DIÓTÖRŐ!']}
 ];
-const TAP2STEP={asztal:'fiok',portrek:'fiok',levelke:'fiok',fa:'fa',ajandek:'doboz',tukor:'tukor',polc:'konyv',zene:'zene',tabla:'szef',szef:'szef',kandallo:'uv',ablak:()=>S.uvAblak?'ora':'uv',ora:'ora',ajto:'ajto',bura:'ajto'};
+const TAP2STEP={asztal:'fiok',portrek:'fiok',levelke:'fiok',fa:'fa',ajandek:'doboz',tukor:'tukor',polc:'konyv',zene:'zene',tabla:'szef',szef:'szef',kandallo:'tuz',ablak:()=>!S.uvAblak&&S.szef?'uv':(S.uvAblak&&!S.oraOk?'ora':'tuz'),ora:'ora',ajto:'ajto',bura:'ajto'};
 let lastStep=null;
 function showHint(want){
  const open=STEPS.filter(s=>s.av()&&!s.dn()),done=STEPS.filter(s=>s.dn());
