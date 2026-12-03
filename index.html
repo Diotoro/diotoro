@@ -98,6 +98,12 @@ body.sel .hs:hover{fill:rgba(140,255,170,.12)}
 .pick .tile.used{opacity:.25;pointer-events:none}
 .fig{width:100%;max-width:620px;display:block;margin:0 auto}
 .small{font-size:15px;color:#7a5a40}
+.cw{margin:10px 0 4px}.cwhead{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;font-size:16px}
+.cwbox{overflow-x:auto;padding:6px 0;-webkit-overflow-scrolling:touch}
+.cwrow{display:flex;gap:2px;justify-content:flex-start;width:max-content;margin:0 auto 3px}
+.cwrow span{flex:none;width:20px;height:26px;display:flex;align-items:center;justify-content:center;font:800 14px Nunito,sans-serif;border-radius:4px}
+.cwrow .cwl{width:46px;font-size:11px;font-weight:700;color:#7a5a40;justify-content:flex-end;padding-right:4px}
+.cwt{background:#3d3550;color:#ffd84a}.cwp{background:#fff3c8;color:#5a3a08}
 .hands{display:flex;justify-content:center;gap:18px;flex-wrap:wrap}.hands>div{text-align:center}
 #hintTxt{font-size:17px;line-height:1.45}
 .hprog{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 0 10px}
@@ -150,11 +156,15 @@ body.sel .hs:hover{fill:rgba(140,255,170,.12)}
 .cert .txt{font-size:clamp(15px,2.4vw,17px);line-height:1.45;margin:8px auto;max-width:480px}
 .cert .stats{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:10px 0 6px}
 .cert .stats span{background:#fff;border:2px solid #e8c98a;border-radius:999px;padding:4px 14px;font-weight:700;font-size:15px;white-space:nowrap}
-.cert .foot{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:10px;margin-top:10px}
+.cert .foot{display:flex;align-items:center;justify-content:center;gap:clamp(10px,3vw,22px);margin-top:10px}
+.cert .signat{display:flex;flex-direction:column;align-items:center;text-align:center}
+.cert .sigsvg{width:clamp(170px,32vw,240px);height:auto;display:block;margin-bottom:-4px}
+.cert .sigline{width:clamp(170px,32vw,240px);border-top:1.5px solid #8a6a40}
+.cert .signat small{display:block;font:600 12.5px Nunito,sans-serif;color:#7a5a40;line-height:1.35}
 .cert .sig{font-family:Caveat,cursive;font-size:clamp(22px,3.6vw,28px);color:#3a2a6a;border-top:1.5px solid #8a6a40;padding-top:2px;line-height:1.1}
 .cert .sig small{display:block;font:600 12px Nunito,sans-serif;color:#7a5a40}
 .cert .seal{width:clamp(64px,11vw,86px);height:auto}
-@media (orientation:landscape) and (max-height:560px){#end{padding:8px 10px 14px}#end h1#endH{font-size:24px;margin:0 0 6px}#end .endtop{display:none}.cert{padding:12px 34px 10px;outline-offset:-11px}.cert .ck{font-size:12px}.cert h3{font-size:26px}.cert .lead{font-size:13px;margin:2px 0 0}.cert .who{font-size:30px;margin:0 auto}.cert .txt{font-size:13.5px;margin:4px auto;line-height:1.3}.cert .stats{margin:4px 0 2px}.cert .stats span{font-size:13px;padding:2px 10px}.cert .foot{margin-top:2px}.cert .sig{font-size:18px}.cert .seal{width:44px}.cert .corner{width:32px;height:32px}}
+@media (orientation:landscape) and (max-height:560px){#end{padding:8px 10px 14px}#end h1#endH{font-size:24px;margin:0 0 6px}#end .endtop{display:none}.cert{padding:12px 34px 10px;outline-offset:-11px}.cert .ck{font-size:12px}.cert h3{font-size:26px}.cert .lead{font-size:13px;margin:2px 0 0}.cert .who{font-size:30px;margin:0 auto}.cert .txt{font-size:13.5px;margin:4px auto;line-height:1.3}.cert .stats{margin:4px 0 2px}.cert .stats span{font-size:13px;padding:2px 10px}.cert .foot{margin-top:2px}.cert .sigsvg,.cert .sigline{width:160px}.cert .signat small{font-size:11px}.cert .seal{width:44px}.cert .corner{width:32px;height:32px}}
 #end{background:radial-gradient(ellipse at 50% 120%,#ff9ac8,#7a3a9a 55%,#2a0f45);flex-direction:column;color:#fff;text-align:center}
 #end h1{font-family:"Dancing Script",cursive;font-size:clamp(36px,7vw,62px);color:#fff0a8;margin:6px 0;text-shadow:0 3px 14px rgba(0,0,0,.6)}
 #end p{font-size:19px;margin:6px 0}
@@ -169,6 +179,7 @@ body.sel .hs:hover{fill:rgba(140,255,170,.12)}
   <button class="chip" id="hintBtn">💡 Tipp</button>
   <button class="chip" id="musBtn" aria-label="Zene be/ki">🎵</button>
   <button class="chip" id="mute" aria-label="Hang">🔊</button>
+  <button class="chip" id="fsBtn" aria-label="Teljes képernyő">⛶</button>
  </div>
  <div id="stage">
   <svg id="room" viewBox="0 0 1200 640" preserveAspectRatio="xMidYMid meet"></svg>
@@ -224,6 +235,15 @@ const sfx={
  win:()=>{[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,.3,'triangle',i*.14));}
 };
 $('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'🔇':'🔊';};
+/* ---------- teljes képernyő ---------- */
+const DE=document.documentElement;
+const fsOK=!!(DE.requestFullscreen||DE.webkitRequestFullscreen)&&(document.fullscreenEnabled!==false||document.webkitFullscreenEnabled);
+const isFS=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+function goFS(){if(!fsOK||isFS())return;try{const p=(DE.requestFullscreen||DE.webkitRequestFullscreen).call(DE,{navigationUI:'hide'});if(p&&p.then)p.then(()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{});}catch(e){}}).catch(()=>{});}catch(e){}}
+function exitFS(){try{(document.exitFullscreen||document.webkitExitFullscreen).call(document);}catch(e){}}
+if(!fsOK||(window.navigator.standalone))$('fsBtn').style.display='none';
+$('fsBtn').onclick=()=>{isFS()?exitFS():goFS();};
+['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{$('fsBtn').textContent=isFS()?'🗗':'⛶';}));
 
 /* ---------- háttérzene: zene.mp3 (zenedobozos Diótörő), tartaléknak Csendes éj szintetizálva ---------- */
 const SONG=[[67,3],[69,1],[67,2],[64,6],[67,3],[69,1],[67,2],[64,6],[74,4],[74,2],[71,6],[72,4],[72,2],[67,6],[69,4],[69,2],[72,3],[71,1],[69,2],[67,3],[69,1],[67,2],[64,6],[69,4],[69,2],[72,3],[71,1],[69,2],[67,3],[69,1],[67,2],[64,6],[74,4],[74,2],[77,3],[74,1],[71,2],[72,6],[76,6],[72,3],[67,1],[64,2],[67,3],[65,1],[62,2],[60,12]];
@@ -282,7 +302,8 @@ const ITEMS={
  lampa:{n:'varázspálca',svg:'<svg viewBox="0 0 40 40"><path d="M6 36 L24 16" stroke="#f3e6ff" stroke-width="4" stroke-linecap="round"/><path d="M6 36 L24 16" stroke="#c99aff" stroke-width="1.5" stroke-linecap="round"/><polygon points="28,4 30.5,10 37,10.5 32,14.5 33.5,21 28,17.5 22.5,21 24,14.5 19,10.5 25.5,10" fill="#ffd84a"/><circle cx="34" cy="26" r="1.6" fill="#e8c8ff"/><circle cx="14" cy="12" r="1.3" fill="#e8c8ff"/></svg>'},
  kotta:{n:'kotta',svg:'<svg viewBox="0 0 40 40"><rect x="4" y="7" width="32" height="26" rx="2" fill="#fff6dc" stroke="#b89a60" stroke-width="1.5"/><path d="M7 14h26M7 18h26M7 22h26M7 26h26" stroke="#9a8a6a" stroke-width="1"/><circle cx="12" cy="22" r="2.4" fill="#ff8ac0"/><circle cx="19" cy="16" r="2.4" fill="#8ac8ff"/><circle cx="26" cy="20" r="2.4" fill="#ffd84a"/><circle cx="32" cy="14" r="2.4" fill="#b08aff"/></svg>'}
 };
-const LEVEL='A második polcon keresd, a harmadik piros könyv mögött!';
+const LEVEL_CODE='PDVRGLN SROF, KDUPDGLN SLURV NRQBY';
+const LEVEL_KEY='Eltolt ábécé! Minden betűt annyival tolj vissza az ábécében, ahány díszkatona vigyáz a szobára.';
 let sel=null;
 function setSel(i){sel=i;document.body.classList.toggle('sel',!!i);const b=$('selbar');if(i){$('selTxt').textContent='✋ '+ITEMS[i].n+' – koppints, hol használnád';b.style.display='flex';}else b.style.display='none';renderInv();}
 $('selOff').onclick=()=>setSel(null);
@@ -299,7 +320,7 @@ const CARD='<div class="paper">A fa díszeinek rendje, <b>fentről lefelé</b>:<
 function inspect(k){
  if(k==='kartya')panel('Díszkártya',CARD);
  if(k==='kulcs')panel('Rézkulcs','<p>Kicsi, fényes rézkulcs, egy apró piros masni van rajta. Vajon mit nyit?</p><div style="width:120px;margin:0 auto">'+ITEMS.kulcs.svg+'</div>');
- if(k==='level')panel('Furcsa levél',`<div class="paper mirror">${esc(LEVEL)}</div><p class="small">Valami nem stimmel ezzel az írással... mintha fordítva írták volna.</p>`);
+ if(k==='level')panel('Furcsa levél',`<div class="paper mirror">${esc(LEVEL_KEY)}<br><b style="letter-spacing:2px">${esc(LEVEL_CODE)}</b></div><p class="small">Valami nem stimmel ezzel az írással... mintha fordítva írták volna.</p>`);
  if(k==='lampa')panel('Varázspálca','<p>A Cukortündér varázspálcája. A csillaga lilán ragyog – amit megvilágít, azon előbújik a láthatatlan írás!</p><div style="width:120px;margin:0 auto">'+ITEMS.lampa.svg+'</div>');
  if(k==='kotta')panel('Kotta',KOTTA()+'<p class="small">Egy zenedobozhoz írt dallam lehet...</p>');
 }
@@ -329,6 +350,18 @@ function deer(x,y,k,btn,nose){
  s+=`<path d="M-14 12 Q-12 26 0 28 Q12 26 14 12 L9 18 L0 20 L-9 18Z" fill="#fff"/><path d="M-5.5 11.5 Q0 17.5 5.5 11.5 Q0 13.6 -5.5 11.5Z" fill="#c8506a"/><path d="M-12 6 Q-6 3 0 6.5 Q6 3 12 6 Q6 9.5 0 8 Q-6 9.5 -12 6Z" fill="#fff"/>`;
  s+=`<rect x="-16" y="-46" width="32" height="32" rx="3" fill="#1e2a4a"/><rect x="-16" y="-22" width="32" height="5" fill="#f2c230"/><rect x="-18" y="-15" width="36" height="5" rx="2" fill="#111a30"/><circle cx="0" cy="-34" r="5" fill="#f2c230"/><path d="M0 -46 q-6 -14 4 -20 q-2 10 4 16z" fill="#e8243c"/>`;
  return s+'</g>';
+}
+/* krétatábla: dió=4, cukorka=3, egér=5; kód: egér, két dió, cukorka = 583 */
+const BOARD_ROWS=[[[['sTree',1],['sTree',1],['sTree',1]],12],[[['sTree',1],['sStar',2]],10],[[['sStar',1],['sBell',2]],13]];
+function BOARD(x0,y0,k,ink){
+ const sz=56*k,gap=14*k,fs=40*k;let g='';
+ const icon=(id,n,x,y)=>n===1?`<use href="#${id}" x="${x}" y="${y}" width="${sz}" height="${sz}"/>`:`<use href="#${id}" x="${x}" y="${y+sz*.08}" width="${sz*.78}" height="${sz*.78}"/><use href="#${id}" x="${x+sz*.36}" y="${y-sz*.06}" width="${sz*.78}" height="${sz*.78}"/>`;
+ const iw=n=>n===1?sz:sz*1.14;
+ BOARD_ROWS.forEach(([items,res],r)=>{let x=x0;const y=y0+r*(sz+gap*1.6);items.forEach(([id,n],i)=>{if(i){g+=`<text x="${x+gap*.2}" y="${y+sz*.72}" fill="${ink}" font-size="${fs}" font-family="Caveat">+</text>`;x+=fs*.62;}g+=icon(id,n,x,y);x+=iw(n)+gap*.4;});g+=`<text x="${x+gap*.2}" y="${y+sz*.74}" fill="${ink}" font-size="${fs}" font-family="Caveat">= ${res}</text>`;});
+ const y=y0+3*(sz+gap*1.6)+gap*.4;let x=x0;
+ g+=`<text x="${x}" y="${y+sz*.72}" fill="#ffd84a" font-size="${fs}" font-family="Caveat">A széf kódja:</text>`;x+=fs*5.4;
+ [['sBell',1],['sTree',2],['sStar',1]].forEach(([id,n])=>{g+=icon(id,n,x,y);x+=iw(n)+gap;});
+ return g;
 }
 const DEERS=[{n:'Hugó',stars:2,bells:7},{n:'Ferdinánd',stars:3,bells:2},{n:'Kristóf',stars:1,bells:4}];
 
@@ -368,49 +401,77 @@ function room(){
  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1a46"/><stop offset="1" stop-color="#2d5a9e"/></linearGradient>
  <linearGradient id="mir" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8f1fb"/><stop offset=".5" stop-color="#9fb6cf"/><stop offset="1" stop-color="#dce8f5"/></linearGradient>
  <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffb347" stop-opacity=".55"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
+ <filter id="grainF" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="4" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .45 0 0 0 0 .2 0 0 0 0 .32 0 0 0 .09 0"/></filter>
+ <pattern id="grainP" width="160" height="160" patternUnits="userSpaceOnUse"><rect width="160" height="160" filter="url(#grainF)"/></pattern>
+ <linearGradient id="ceil" gradientUnits="userSpaceOnUse" x1="0" y1="-20" x2="0" y2="300"><stop offset="0" stop-color="#5a1f48" stop-opacity=".28"/><stop offset="1" stop-color="#5a1f48" stop-opacity="0"/></linearGradient>
+ <linearGradient id="wains" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffafc"/><stop offset="1" stop-color="#f1dce6"/></linearGradient>
+ <linearGradient id="plank" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6c19a"/><stop offset=".5" stop-color="#dcb287"/><stop offset="1" stop-color="#cfa077"/></linearGradient>
+ <pattern id="woodP" width="300" height="68" patternUnits="userSpaceOnUse"><rect width="300" height="34" fill="url(#plank)"/><rect y="34" width="300" height="34" fill="url(#plank)"/><path d="M0 12 q70 -4 150 2 t150 -1 M0 24 q90 5 170 -2 t130 3 M0 46 q60 4 140 -2 t160 2 M0 58 q100 -4 190 2 t110 -2" stroke="#b9875c" stroke-width="1" fill="none" opacity=".45"/><path d="M0 34 H300 M0 0 H300" stroke="#a8784e" stroke-width="2"/><path d="M200 0 V34 M60 34 V68" stroke="#a8784e" stroke-width="2"/><ellipse cx="110" cy="18" rx="6" ry="2.5" fill="none" stroke="#b9875c" stroke-width="1" opacity=".5"/></pattern>
+ <linearGradient id="floorSh" gradientUnits="userSpaceOnUse" x1="0" y1="470" x2="0" y2="560"><stop offset="0" stop-color="#4a2010" stop-opacity=".25"/><stop offset="1" stop-color="#4a2010" stop-opacity="0"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fde69a"/><stop offset=".45" stop-color="#d9a838"/><stop offset=".7" stop-color="#b8861e"/><stop offset="1" stop-color="#f0cc68"/></linearGradient>
+ <linearGradient id="paint" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffdfd"/><stop offset="1" stop-color="#efdbe4"/></linearGradient>
+ <linearGradient id="paintV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffefe"/><stop offset="1" stop-color="#ecd6e0"/></linearGradient>
+ <linearGradient id="shadeR" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>
+ <linearGradient id="shadeB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></linearGradient>
+ <radialGradient id="shine" cx=".32" cy=".3" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".25" stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></radialGradient>
+ <linearGradient id="tg" x1="0" y1="0" x2="1" y2=".2"><stop offset="0" stop-color="#3aa064"/><stop offset=".55" stop-color="#1d6a3e"/><stop offset="1" stop-color="#0e4426"/></linearGradient>
+ <linearGradient id="trunk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c08a5c"/><stop offset="1" stop-color="#7a4a2a"/></linearGradient>
+ <linearGradient id="curt" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d9b4f2"/><stop offset=".2" stop-color="#b58ad8"/><stop offset=".4" stop-color="#dcbaf4"/><stop offset=".6" stop-color="#a97ccc"/><stop offset=".8" stop-color="#d4aef0"/><stop offset="1" stop-color="#a074c4"/></linearGradient>
+ <linearGradient id="brick" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7edf1"/><stop offset="1" stop-color="#dccad3"/></linearGradient>
+ <radialGradient id="fbox" cx=".5" cy=".85" r=".8"><stop offset="0" stop-color="${S.kand?'#3a2418':'#a8481a'}"/><stop offset=".45" stop-color="${S.kand?'#24140c':'#4a1a0c'}"/><stop offset="1" stop-color="#160a06"/></radialGradient>
+ <linearGradient id="log" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b07a50"/><stop offset="1" stop-color="#5a3420"/></linearGradient>
+ <radialGradient id="rug" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fbc6da"/><stop offset=".75" stop-color="#f3a9c4"/><stop offset="1" stop-color="#e48aae"/></radialGradient>
+ <linearGradient id="slateR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a4062"/><stop offset="1" stop-color="#2c2640"/></linearGradient>
+ <radialGradient id="face" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fffdf2"/><stop offset="1" stop-color="#f1e2bf"/></radialGradient>
+ <linearGradient id="book" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".18" stop-color="#fff" stop-opacity="0"/><stop offset=".8" stop-color="#000" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>
+ <linearGradient id="shelfSh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a2a4a" stop-opacity=".25"/><stop offset="1" stop-color="#6a2a4a" stop-opacity="0"/></linearGradient>
+ <linearGradient id="safe" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6d8f6"/><stop offset="1" stop-color="#b9a2de"/></linearGradient>
+ <linearGradient id="giftR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8384e"/><stop offset="1" stop-color="#a81830"/></linearGradient>
+ <filter id="blurSh" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter>
  </defs>`;
  // fal, lambéria, padló
- s+=`<rect x="-1200" y="-600" width="3600" height="1070" fill="url(#dam)"/><rect x="-1200" y="380" width="3600" height="92" fill="#fff6f9"/><rect x="-1200" y="376" width="3600" height="8" fill="#f3d3e0"/>`;
- for(let x=-1180;x<2400;x+=120)s+=`<rect x="${x}" y="394" width="96" height="66" rx="4" fill="none" stroke="#e8bfd0" stroke-width="3"/>`;
+ s+=`<rect x="-1200" y="-600" width="3600" height="1070" fill="url(#dam)"/><rect x="-1200" y="-600" width="3600" height="1070" fill="url(#grainP)"/><rect x="-1200" y="-600" width="3600" height="900" fill="url(#ceil)"/><rect x="-1200" y="380" width="3600" height="92" fill="url(#wains)"/><rect x="-1200" y="374" width="3600" height="10" fill="url(#paintV)"/><rect x="-1200" y="383" width="3600" height="3" fill="#e2bccd"/>`;
+ for(let x=-1180;x<2400;x+=120)s+=`<rect x="${x+1}" y="395" width="96" height="66" rx="4" fill="none" stroke="#fff" stroke-width="2.5"/><rect x="${x}" y="394" width="96" height="66" rx="4" fill="none" stroke="#dfb3c6" stroke-width="2"/>`;
  for(let i=0;i<16;i++){const x=(i*157)%1180+10,y=(i*71)%300+40;s+=`<g transform="translate(${x} ${y})" opacity=".55"><path d="M0 -7 V7 M-6 -3.5 L6 3.5 M-6 3.5 L6 -3.5" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></g>`;}
  s+=`<path d="M-480 20 Q-330 44 -180 18 T120 20 T420 16 T720 22 T1020 18 T1320 20 T1680 18" stroke="#c99ae6" stroke-width="2" fill="none"/>`;
  for(let i=-12;i<42;i++){const x=20+i*40,y=14+Math.sin(i/30*Math.PI*4)*12+12;s+=`<circle cx="${x}" cy="${y+6}" r="5" fill="${['#ffd84a','#ff9ac8','#b9f0ff','#d8b8ff'][(i+40)%4]}" class="tw" style="animation-delay:${((i+40)%5)*.3}s"/>`;}
  s+=`<g transform="translate(282 66)"><path d="M0 0 q-10 30 -6 60 M10 0 q10 30 6 60" stroke="#ff9ac8" stroke-width="2.5" fill="none"/><circle cx="5" cy="-2" r="4" fill="#ff9ac8"/><ellipse cx="-6" cy="72" rx="8" ry="16" fill="#ffc2dc" transform="rotate(10 -6 72)"/><ellipse cx="16" cy="70" rx="8" ry="16" fill="#ffc2dc" transform="rotate(-10 16 70)"/><path d="M-10 64 h8 M12 62 h8" stroke="#ff8ac0" stroke-width="2"/></g>`;
- s+=`<rect x="-1200" y="470" width="3600" height="800" fill="#efd6bd"/>`;
- for(let y=500;y<1240;y+=34)s+=`<line x1="-1200" y1="${y}" x2="2400" y2="${y}" stroke="#e2c4a3" stroke-width="2"/>`;
+ s+=`<rect x="-1200" y="470" width="3600" height="800" fill="url(#woodP)"/><rect x="-1200" y="470" width="3600" height="90" fill="url(#floorSh)"/><rect x="-1200" y="468" width="3600" height="6" fill="#f4e4ec"/>`;
  if(!S.kand)s+=`<ellipse class="glowp" cx="170" cy="500" rx="260" ry="110" fill="url(#glow)"/>`;
- s+=`<ellipse cx="640" cy="580" rx="330" ry="50" fill="#f6b3cb"/><ellipse cx="640" cy="580" rx="310" ry="42" fill="none" stroke="#e8b828" stroke-width="3" stroke-dasharray="10 8"/>`;
+ s+=`<ellipse cx="640" cy="583" rx="334" ry="53" fill="#c87896" opacity=".35"/><ellipse cx="640" cy="580" rx="330" ry="50" fill="url(#rug)"/><ellipse cx="640" cy="580" rx="310" ry="42" fill="none" stroke="#e8b828" stroke-width="3" stroke-dasharray="10 8"/><ellipse cx="640" cy="580" rx="270" ry="32" fill="none" stroke="#fff" stroke-width="2" opacity=".5"/>`;
+ s+=`<g filter="url(#blurSh)" fill="#6a2040" opacity=".26"><rect x="52" y="292" width="264" height="190" rx="8"/><ellipse cx="178" cy="198" rx="68" ry="82"/><rect x="504" y="40" width="240" height="92"/><rect x="514" y="150" width="216" height="220"/><rect x="770" y="94" width="152" height="162"/><rect x="936" y="64" width="76" height="176" rx="14"/><rect x="764" y="284" width="250" height="330"/><rect x="1022" y="148" width="178" height="470"/><rect x="488" y="414" width="264" height="190"/></g>`;
+ s+=`<g filter="url(#blurSh)" fill="#4a1a10" opacity=".3"><ellipse cx="174" cy="480" rx="150" ry="10"/><ellipse cx="392" cy="580" rx="110" ry="14"/><ellipse cx="612" cy="600" rx="140" ry="10"/><ellipse cx="884" cy="610" rx="135" ry="10"/><ellipse cx="1106" cy="616" rx="96" ry="8"/></g>`;
  // portrék
- DEERS.forEach((d,i)=>{const fx=498+i*82;s+=`<rect x="${fx}" y="34" width="66" height="88" rx="4" fill="#c9962a"/><rect x="${fx+6}" y="40" width="54" height="76" fill="#fff0f5"/>${deer(fx+33,80,.62,d.bells,d.nose)}`;});
+ DEERS.forEach((d,i)=>{const fx=498+i*82;s+=`<rect x="${fx}" y="34" width="66" height="88" rx="4" fill="url(#gold)"/><rect x="${fx+3}" y="37" width="60" height="82" rx="3" fill="none" stroke="#8a6014" stroke-width="1" opacity=".6"/><rect x="${fx+6}" y="40" width="54" height="76" fill="#fff0f5"/><rect x="${fx+6}" y="40" width="54" height="76" fill="url(#shadeB)" opacity=".5"/>${deer(fx+33,80,.62,d.bells,d.nose)}`;});
  // ablak
- s+=`<rect x="508" y="146" width="204" height="206" rx="8" fill="#fffaf7"/><rect x="520" y="158" width="180" height="182" fill="url(#sky)"/>`;
+ s+=`<rect x="508" y="146" width="204" height="206" rx="8" fill="url(#paint)"/><rect x="518" y="156" width="184" height="186" fill="none" stroke="#e2c4d2" stroke-width="2"/><rect x="520" y="158" width="180" height="182" fill="url(#sky)"/>`;
  s+=`<circle cx="660" cy="190" r="16" fill="#fff6c8"/><circle cx="654" cy="186" r="15" fill="#2a4f8e" opacity=".0"/>`;
  [[545,175],[590,200],[620,170],[575,230],[680,240]].forEach(p=>s+=`<circle cx="${p[0]}" cy="${p[1]}" r="1.8" fill="#fff" class="tw"/>`);
  s+='<clipPath id="wclip"><rect x="520" y="158" width="180" height="182"/></clipPath><g clip-path="url(#wclip)">';for(let i=0;i<22;i++)s+=`<circle class="snow" cx="${524+(i*47)%176}" cy="${150+(i*13)%30}" r="${1.4+(i%3)*.8}" fill="#fff" opacity=".85" style="animation-duration:${5+(i%5)}s;animation-delay:-${(i*.73)%6}s"/>`;s+='</g>';
  s+=`<path d="M520 300 Q580 280 640 296 T700 290 V340 H520Z" fill="#eef5ff"/>`;
  [[548,324,1],[586,330,-1],[664,322,1]].forEach(([x,y,f],i)=>s+=`<g transform="translate(${x} ${y}) scale(${.6*f} .6)">${balerina(i)}</g>`);
- s+=`<rect x="606" y="158" width="8" height="182" fill="#fffaf7"/><rect x="520" y="245" width="180" height="8" fill="#fffaf7"/>`;
+ s+=`<rect x="606" y="158" width="8" height="182" fill="url(#paint)"/><rect x="520" y="245" width="180" height="8" fill="url(#paintV)"/><rect x="520" y="158" width="180" height="182" fill="url(#shadeR)" opacity=".5"/>`;
  s+=`<path d="M520 158 q30 10 20 40 q-10 -20 -20 -15z M700 158 q-30 10 -20 40 q10 -20 20 -15z" fill="rgba(255,255,255,.55)"/>`;
  if(S.uvAblak)s+=`<g fill="#c9a2ff" opacity=".85" font-family="Caveat" font-size="15"><text x="526" y="200">...annyi órakor...</text><text x="548" y="230">...20 percig...</text></g>`;
- s+=`<rect x="500" y="350" width="220" height="12" rx="3" fill="#f3d3e0"/>`;
- s+=`<path d="M496 140 q-10 110 6 220 l22 0 q-14 -110 -4 -220z" fill="#c99ae6"/><path d="M724 140 q10 110 -6 220 l-22 0 q14 -110 4 -220z" fill="#c99ae6"/><rect x="488" y="132" width="244" height="12" rx="6" fill="#c9962a"/><path d="M500 260 q-12 -8 -16 4 q8 6 16 -4 q4 12 16 6 q-6 -12 -16 -6z" fill="#ff8ac0"/><path d="M720 260 q-12 -8 -16 4 q8 6 16 -4 q4 12 16 6 q-6 -12 -16 -6z" fill="#ff8ac0"/>`;
+ s+=`<rect x="500" y="350" width="220" height="12" rx="3" fill="url(#paintV)" stroke="#e2c4d2"/>`;
+ s+=`<path d="M496 140 q-10 110 6 220 l22 0 q-14 -110 -4 -220z" fill="url(#curt)"/><path d="M724 140 q10 110 -6 220 l-22 0 q14 -110 4 -220z" fill="url(#curt)"/><rect x="488" y="132" width="244" height="12" rx="6" fill="url(#gold)"/><circle cx="488" cy="138" r="8" fill="url(#gold)"/><circle cx="732" cy="138" r="8" fill="url(#gold)"/><path d="M500 260 q-12 -8 -16 4 q8 6 16 -4 q4 12 16 6 q-6 -12 -16 -6z" fill="#ff8ac0"/><path d="M720 260 q-12 -8 -16 4 q8 6 16 -4 q4 12 16 6 q-6 -12 -16 -6z" fill="#ff8ac0"/>`;
  // íróasztal
- s+=`<rect x="478" y="408" width="264" height="18" rx="4" fill="#f3d3e0"/><rect x="498" y="426" width="224" height="130" fill="#fffaf7"/><rect x="492" y="556" width="18" height="40" fill="#f0d6e0"/><rect x="710" y="556" width="18" height="40" fill="#f0d6e0"/>`;
- s+=`<rect x="556" y="440" width="108" height="46" rx="4" fill="${S.fiok?'#f9e8ef':'#efd6bd'}" stroke="#e8bfd0" stroke-width="3"/><circle cx="610" cy="463" r="5" fill="#e8b828"/>`;
+ s+=`<rect x="498" y="426" width="224" height="130" fill="url(#paint)"/><rect x="498" y="426" width="224" height="14" fill="#6a2040" opacity=".08"/><rect x="478" y="408" width="264" height="18" rx="4" fill="url(#paintV)" stroke="#e2c4d2"/><rect x="478" y="420" width="264" height="6" rx="2" fill="#e8cdd9"/><path d="M492 556 h18 l-3 40 h-12z M710 556 h18 l-3 40 h-12z" fill="url(#paint)" stroke="#e2c4d2"/>`;
+ s+=`<rect x="556" y="440" width="108" height="46" rx="4" fill="${S.fiok?'#f9e8ef':'#efd6bd'}" stroke="#e8bfd0" stroke-width="3"/><rect x="556" y="440" width="108" height="46" rx="4" fill="url(#shadeB)"/><circle cx="610" cy="463" r="5" fill="url(#gold)" stroke="#8a6014" stroke-width=".8"/>`;
  if(!S.fiok)s+=`<rect x="602" y="472" width="16" height="10" rx="2" fill="#c9962a"/>`;
- s+=`<rect x="520" y="496" width="80" height="50" rx="3" fill="#f3d3e0" stroke="#e8bfd0" stroke-width="2"/><rect x="620" y="496" width="80" height="50" rx="3" fill="#f3d3e0" stroke="#e8bfd0" stroke-width="2"/>`;
+ s+=`<rect x="520" y="496" width="80" height="50" rx="3" fill="#f3d3e0" stroke="#e8bfd0" stroke-width="2"/><rect x="620" y="496" width="80" height="50" rx="3" fill="#f3d3e0" stroke="#e8bfd0" stroke-width="2"/><rect x="520" y="496" width="80" height="50" rx="3" fill="url(#shadeB)"/><rect x="620" y="496" width="80" height="50" rx="3" fill="url(#shadeB)"/><circle cx="560" cy="521" r="3.5" fill="url(#gold)"/><circle cx="660" cy="521" r="3.5" fill="url(#gold)"/>`;
  s+=`<g transform="rotate(-6 560 398)"><rect x="520" y="388" width="74" height="22" rx="2" fill="#fff6dc"/><path d="M528 395h50M528 401h40" stroke="#8a7aa8" stroke-width="2"/><circle cx="584" cy="404" r="5" fill="#c8243c"/></g>`;
  s+=`<ellipse class="glowp" cx="619" cy="366" rx="34" ry="34" fill="url(#glow)"/><rect x="608" y="404" width="22" height="5" rx="2" fill="#c9962a"/><rect x="613" y="376" width="12" height="29" rx="3" fill="#fff6ee"/><path d="M613 384 q6 3 12 0" stroke="#f3d3e0" stroke-width="2" fill="none"/><line x1="619" y1="376" x2="619" y2="372" stroke="#3b2418" stroke-width="1.5"/><path class="flame" d="M619 358 q7 9 0 15 q-7 -6 0 -15z" fill="#ffb83a"/><path class="flame" d="M619 364 q3.5 5 0 8.5 q-3.5 -3.5 0 -8.5z" fill="#fff3b0"/>`;
- s+=`<rect x="644" y="384" width="74" height="26" rx="4" fill="#e889b0"/><rect x="644" y="384" width="74" height="6" rx="3" fill="#f2c230"/><path d="M650 398h62" stroke="#f2c230" stroke-width="2" stroke-dasharray="3 4"/><circle cx="724" cy="396" r="5" fill="#f2c230"/><rect x="722" y="390" width="10" height="3" fill="#f2c230"/>`;
+ s+=`<rect x="644" y="384" width="74" height="26" rx="4" fill="#e889b0"/><rect x="644" y="384" width="74" height="26" rx="4" fill="url(#shadeR)"/><rect x="644" y="384" width="74" height="6" rx="3" fill="#f2c230"/><path d="M650 398h62" stroke="#f2c230" stroke-width="2" stroke-dasharray="3 4"/><circle cx="724" cy="396" r="5" fill="#f2c230"/><rect x="722" y="390" width="10" height="3" fill="#f2c230"/>`;
  s+=`<g transform="translate(681 384)"><path d="M-1 0 v-9 M1 0 l3 -9" stroke="#f6d2b0" stroke-width="1.8"/><ellipse cx="0" cy="-10" rx="9" ry="3" fill="${S.zene?'#ffd84a':'#fff'}"/><rect x="-2.5" y="-20" width="5" height="10" rx="2" fill="#ff8ac0"/><path d="M-2 -18 q-5 -6 -2 -9 M2 -18 q5 -6 2 -9" stroke="#f6d2b0" stroke-width="1.4" fill="none"/><circle cx="0" cy="-23" r="3.2" fill="#f6d2b0"/><circle cx="0" cy="-26" r="2" fill="#fde4ee"/></g>`;
  // kandalló
- s+=`<rect x="40" y="296" width="260" height="178" rx="6" fill="#faf4f7"/>`;
- for(let y=310;y<470;y+=22)for(let x=(y/22)%2?46:62;x<290;x+=34)s+=`<rect x="${x}" y="${y}" width="30" height="18" rx="3" fill="#ede2e8"/>`;
- s+=`<path d="M86 474 V392 Q170 330 254 392 V474Z" fill="#2a1610"/>`;
- s+=`<rect x="104" y="452" width="132" height="14" rx="6" fill="#8a5a3a"/><rect x="120" y="444" width="100" height="12" rx="6" fill="#a8704a"/>`;
+ s+=`<rect x="40" y="296" width="260" height="178" rx="6" fill="#e6d4dc"/>`;
+ for(let y=310;y<470;y+=22)for(let x=(y/22)%2?46:62;x<290;x+=34)s+=`<rect x="${x}" y="${y}" width="30" height="18" rx="3" fill="url(#brick)"/>`;
+ s+=`<rect x="40" y="296" width="260" height="178" rx="6" fill="url(#shadeR)" opacity=".6"/><path d="M80 474 V388 Q170 318 260 388 V474Z" fill="#cdb6c2"/><path d="M86 474 V392 Q170 330 254 392 V474Z" fill="url(#fbox)"/>`;
+ s+=`<rect x="104" y="452" width="132" height="14" rx="6" fill="url(#log)"/><rect x="120" y="444" width="100" height="12" rx="6" fill="url(#log)"/><circle cx="110" cy="459" r="6" fill="#d8a878" stroke="#8a5a3a"/><circle cx="126" cy="450" r="5.5" fill="#d8a878" stroke="#8a5a3a"/>${S.kand?'':'<ellipse cx="170" cy="462" rx="70" ry="8" fill="#ff7a1a" opacity=".55" class="glowp"/>'}`;
  if(!S.kand)s+=`<g class="fire"><path d="M122 450 Q130 400 150 380 Q148 420 170 430 Q172 390 196 370 Q200 410 218 450Z" fill="#ff8a1a"/></g><g class="fire2"><path d="M140 450 Q150 415 165 405 Q168 430 182 432 Q186 412 200 402 Q204 430 205 450Z" fill="#ffd84a"/></g>`;
  else s+=`<path d="M150 440 q-8 -14 2 -26 q8 -12 0 -24 M184 440 q8 -16 -2 -28 q-8 -10 2 -22" stroke="#c9bcc4" stroke-width="4" fill="none" opacity=".55" stroke-linecap="round" class="tw"/><rect x="157" y="398" width="26" height="30" rx="4" fill="#3a2a1a" stroke="#c9962a" stroke-width="2" opacity=".9"/>`;
- s+=`<rect x="24" y="282" width="292" height="24" rx="5" fill="#fffaf7"/><rect x="24" y="282" width="292" height="6" rx="3" fill="#efd6bd"/>`;
+ s+=`<rect x="24" y="282" width="292" height="24" rx="5" fill="url(#paintV)" stroke="#e2c4d2"/><rect x="24" y="282" width="292" height="5" rx="2.5" fill="#fff"/><rect x="30" y="300" width="280" height="6" fill="#6a2040" opacity=".1"/>`;
  SOCKS.forEach((c,i)=>{s+=`<g transform="translate(${62+i*62} 306)">${sock(i,'r')}</g>`;});
  // a Diótörő üres helye
  s+=`<g transform="translate(286 282)"><rect x="-20" y="-7" width="40" height="7" rx="2" fill="#c9962a"/><rect x="-16" y="-11" width="32" height="5" rx="2" fill="#a8327e"/>`;
@@ -418,50 +479,49 @@ function room(){
  else s+=`<path d="M-9 -12 v-26 a9 9 0 0 1 18 0 v26" fill="none" stroke="#c9a2ff" stroke-width="1.6" stroke-dasharray="3 3" class="tw"/><text x="0" y="-26" text-anchor="middle" font-size="12" fill="#a8327e" font-family="Nunito" font-weight="700">?</text>`;
  s+=`<path d="M-15 -11 v-38 a15 15 0 0 1 30 0 v38z" fill="rgba(220,240,255,.28)" stroke="rgba(255,255,255,.9)" stroke-width="1.5"/><path class="dshine" d="M-10 -16 v-30 a10 10 0 0 1 6 -9" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="0" cy="-66" r="3" fill="#c9962a"/></g>`;
  // tükör
- s+=`<ellipse cx="170" cy="190" rx="66" ry="80" fill="url(#mir)" stroke="#c9962a" stroke-width="10"/><path d="M130 150 q20 -30 50 -36" stroke="#fff" stroke-width="5" fill="none" opacity=".7" stroke-linecap="round"/><circle cx="170" cy="104" r="8" fill="#c9962a"/>`;
+ s+=`<ellipse cx="170" cy="190" rx="66" ry="80" fill="url(#mir)" stroke="url(#gold)" stroke-width="11"/><ellipse cx="170" cy="190" rx="60" ry="74" fill="none" stroke="#8a6014" stroke-width="1.2" opacity=".5"/><path d="M130 150 q20 -30 50 -36" stroke="#fff" stroke-width="5" fill="none" opacity=".7" stroke-linecap="round"/><circle cx="170" cy="104" r="8" fill="url(#gold)"/>`;
  // karácsonyfa
- s+=`<rect x="378" y="500" width="24" height="26" fill="#b07a50"/>`;
+ s+=`<rect x="378" y="500" width="24" height="26" fill="url(#trunk)"/>`;
  const tier=(ax,ay,hw,by,c1,c2)=>{let d=`M${ax} ${ay} L${ax+hw} ${by}`;const n=6;for(let k=n;k>0;k--){const x2=ax-hw+(k-1)*2*hw/n,xm=x2+hw/n;d+=` Q${xm} ${by+12} ${x2} ${by}`;}return `<path d="${d}Z" fill="${c1}" stroke="${c1}" stroke-width="4" stroke-linejoin="round"/><path d="M${ax} ${ay} L${ax-hw} ${by} L${ax-hw*.35} ${by}Z" fill="${c2}" opacity=".55"/>`;};
- s+=tier(390,290,88,500,'#1a603a','#2f8a4a')+tier(390,226,68,412,'#1f6e3e','#38995a')+tier(390,172,52,318,'#247a46','#43a866');
+ s+=tier(390,290,88,500,'url(#tg)','#4ab874')+tier(390,226,68,412,'url(#tg)','#52c07c')+tier(390,172,52,318,'url(#tg)','#5ac884');
+ [[290,500,88],[226,412,68],[172,318,52]].forEach(([ay,by,hw])=>{for(let k=0;k<9;k++){const t=(k+1)/10,y=ay+(by-ay)*t,w=hw*t;s+=`<path d="M${390-w*.85} ${y} q${w*.3} 6 ${w*.55} 1 M${390+w*.2} ${y+3} q${w*.3} 5 ${w*.6} -1" stroke="#0c3a20" stroke-width="1.2" fill="none" opacity=".35"/>`;}});
  s+=`<path d="M342 300 Q390 314 436 296 M330 398 Q392 416 452 392 M316 488 Q392 506 470 480" stroke="#ffe8a0" stroke-width="1.2" fill="none" opacity=".7"/>`;
  [[342,300,436,296,314],[330,398,452,392,416],[316,488,470,480,506]].forEach(([x1,y1,x2,y2,cy],r)=>{for(let k=1;k<8;k++){const t=k/8,x=(1-t)*(1-t)*x1+2*(1-t)*t*390+t*t*x2,y=(1-t)*(1-t)*y1+2*(1-t)*t*cy+t*t*y2;s+=`<circle class="lt" cx="${x.toFixed(1)}" cy="${(y+2).toFixed(1)}" r="3.2" fill="${['#ffd84a','#ff6aa8','#7ad8ff','#b9f07a'][(k+r)%4]}" style="animation-delay:${((k*3+r)%7)*.2}s"/>`;}});
- ORN.forEach((p,i)=>{const c=S.fa[i];s+=c?`<circle cx="${p[0]}" cy="${p[1]}" r="11" fill="${COL[c]}"/><circle cx="${p[0]-3}" cy="${p[1]-4}" r="3" fill="#fff" opacity=".6"/>`:`<circle cx="${p[0]}" cy="${p[1]}" r="9" fill="none" stroke="#c9d6c0" stroke-width="2" stroke-dasharray="3 3"/>`;});
+ ORN.forEach((p,i)=>{const c=S.fa[i];s+=c?`<rect x="${p[0]-2.5}" y="${p[1]-15}" width="5" height="4" rx="1" fill="url(#gold)"/><circle cx="${p[0]}" cy="${p[1]}" r="11" fill="${COL[c]}"/><circle cx="${p[0]}" cy="${p[1]}" r="11" fill="url(#shine)"/>`:`<circle cx="${p[0]}" cy="${p[1]}" r="9" fill="none" stroke="#c9d6c0" stroke-width="2" stroke-dasharray="3 3"/>`;});
  s+=S.faOk?`<use href="#sGold" x="366" y="150" width="48" height="48"/><circle cx="390" cy="174" r="34" fill="#ffd84a" opacity=".25"/>`:`<polygon points="390,152 395,166 409,166 398,175 402,189 390,180 378,189 382,175 371,166 385,166" fill="#8a8a7a"/>`;
  // ajándék
- if(S.doboz)s+=`<rect x="338" y="520" width="96" height="58" rx="5" fill="#c8243c"/><rect x="380" y="520" width="12" height="58" fill="#f2c230"/><g transform="rotate(-24 338 520)"><rect x="332" y="498" width="106" height="20" rx="4" fill="#d83a4e"/></g>`;
- else s+=`<rect x="338" y="520" width="96" height="58" rx="5" fill="#c8243c"/><rect x="380" y="520" width="12" height="58" fill="#f2c230"/><rect x="332" y="508" width="108" height="18" rx="4" fill="#d83a4e"/><rect x="380" y="508" width="12" height="18" fill="#f2c230"/><path d="M386 508 q-20 -18 -24 -4 q8 8 24 4 q16 4 24 -4 q-4 -14 -24 4" fill="#f2c230"/><rect x="398" y="536" width="16" height="14" rx="2" fill="#8a8a8a"/><path d="M401 536 v-5 a5 5 0 0 1 10 0 v5" stroke="#8a8a8a" stroke-width="3" fill="none"/>`;
- s+=`<rect x="300" y="540" width="36" height="34" rx="4" fill="#3b8cf0"/><rect x="315" y="540" width="6" height="34" fill="#fff"/><rect x="440" y="548" width="40" height="28" rx="4" fill="#f2c230"/><rect x="456" y="548" width="7" height="28" fill="#c8243c"/>`;
+ if(S.doboz)s+=`<rect x="338" y="520" width="96" height="58" rx="5" fill="url(#giftR)"/><rect x="380" y="520" width="12" height="58" fill="#f2c230"/><g transform="rotate(-24 338 520)"><rect x="332" y="498" width="106" height="20" rx="4" fill="#d83a4e"/></g>`;
+ else s+=`<rect x="338" y="520" width="96" height="58" rx="5" fill="url(#giftR)"/><rect x="380" y="520" width="12" height="58" fill="#f2c230"/><rect x="332" y="508" width="108" height="18" rx="4" fill="#d83a4e"/><rect x="380" y="508" width="12" height="18" fill="#f2c230"/><path d="M386 508 q-20 -18 -24 -4 q8 8 24 4 q16 4 24 -4 q-4 -14 -24 4" fill="#f2c230"/><rect x="398" y="536" width="16" height="14" rx="2" fill="#8a8a8a"/><path d="M401 536 v-5 a5 5 0 0 1 10 0 v5" stroke="#8a8a8a" stroke-width="3" fill="none"/>`;
+ s+=`<rect x="300" y="540" width="36" height="34" rx="4" fill="#3b8cf0"/><rect x="315" y="540" width="6" height="34" fill="#fff"/><rect x="300" y="540" width="36" height="34" rx="4" fill="url(#shadeR)"/><rect x="440" y="548" width="40" height="28" rx="4" fill="#f2c230"/><rect x="456" y="548" width="7" height="28" fill="#c8243c"/><rect x="440" y="548" width="40" height="28" rx="4" fill="url(#shadeR)"/><rect x="338" y="520" width="96" height="58" rx="5" fill="url(#shadeR)"/>`;
  // tábla
- s+=`<rect x="756" y="86" width="152" height="162" rx="6" fill="#f3d3e0"/><rect x="766" y="96" width="132" height="142" fill="#3d3550"/>`;
- s+=`<use href="#sTree" x="774" y="104" width="22" height="22"/><text x="798" y="121" fill="#e8f0e0" font-size="15" font-family="Caveat">+</text><use href="#sTree" x="808" y="104" width="22" height="22"/><text x="834" y="122" fill="#e8f0e0" font-size="16" font-family="Caveat">= 10</text>`;
- s+=`<use href="#sTree" x="774" y="138" width="22" height="22"/><text x="798" y="155" fill="#e8f0e0" font-size="15" font-family="Caveat">+</text><use href="#sStar" x="808" y="138" width="22" height="22"/><text x="834" y="156" fill="#e8f0e0" font-size="16" font-family="Caveat">= 8</text>`;
- s+=`<use href="#sStar" x="774" y="172" width="22" height="22"/><text x="798" y="189" fill="#e8f0e0" font-size="15" font-family="Caveat">+</text><use href="#sBell" x="808" y="172" width="22" height="22"/><text x="834" y="190" fill="#e8f0e0" font-size="16" font-family="Caveat">= 7</text>`;
- s+=`<text x="776" y="224" fill="#ffd84a" font-size="15" font-family="Caveat">széf: ? ? ?</text><rect x="800" y="244" width="40" height="6" fill="#f3e6d0"/>`;
+ s+=`<rect x="756" y="86" width="152" height="162" rx="6" fill="url(#log)"/><rect x="766" y="96" width="132" height="142" fill="url(#slateR)"/><path d="M772 230 q30 -6 60 0 M800 110 q20 4 40 -2" stroke="#fff" stroke-width="3" opacity=".06" fill="none"/>`;
+ s+=`<g>${BOARD(772,103,.27,'#e8f0e0')}</g><rect x="800" y="244" width="40" height="6" fill="#f3e6d0"/>`;
  // óra
  const ha=((S.ora.h%12)+S.ora.m/60)*30,ma=S.ora.m*6;
- s+=`<rect x="928" y="56" width="74" height="176" rx="14" fill="#fffaf7"/><path d="M928 70 q37 -30 74 0" fill="#f3d3e0"/>`;
- s+=`<circle cx="965" cy="104" r="28" fill="#fff6dc" stroke="#c9962a" stroke-width="4"/>`;
+ s+=`<rect x="928" y="56" width="74" height="176" rx="14" fill="url(#paint)" stroke="#e2c4d2"/><rect x="928" y="56" width="74" height="176" rx="14" fill="url(#shadeR)" opacity=".6"/><path d="M928 70 q37 -30 74 0" fill="#f3d3e0"/>`;
+ s+=`<circle cx="965" cy="104" r="28" fill="url(#face)" stroke="url(#gold)" stroke-width="5"/>`;
  for(let i=0;i<12;i++){const a=i*Math.PI/6;s+=`<circle cx="${965+Math.sin(a)*22}" cy="${104-Math.cos(a)*22}" r="1.8" fill="#5a3a20"/>`;}
  s+=`<line x1="965" y1="104" x2="${965+Math.sin(ha*Math.PI/180)*13}" y2="${104-Math.cos(ha*Math.PI/180)*13}" stroke="#c8243c" stroke-width="3.5" stroke-linecap="round"/><line x1="965" y1="104" x2="${965+Math.sin(ma*Math.PI/180)*21}" y2="${104-Math.cos(ma*Math.PI/180)*21}" stroke="#2a4f9e" stroke-width="2.5" stroke-linecap="round"/>`;
  s+=`<g transform="translate(965 50)"><ellipse cx="0" cy="0" rx="13" ry="15" fill="#9a6a3a"/><path d="M-11 -12 l4 6 M11 -12 l-4 6" stroke="#9a6a3a" stroke-width="4" stroke-linecap="round"/><circle cx="-5" cy="-3" r="5" fill="#fff6c8"/><circle cx="5" cy="-3" r="5" fill="#fff6c8"/>${S.oraOk?'<path d="M-8 -3 q3 -3 6 0 M2 -3 q3 -3 6 0" stroke="#2b1a12" stroke-width="1.6" fill="none" stroke-linecap="round"/>':'<circle cx="-5" cy="-3" r="2.4" fill="#2b1a12"/><circle cx="5" cy="-3" r="2.4" fill="#2b1a12"/><circle cx="-4.2" cy="-3.8" r=".8" fill="#fff"/><circle cx="5.8" cy="-3.8" r=".8" fill="#fff"/>'}<circle cx="-8" cy="3" r="2" fill="#ff9ab0" opacity=".7"/><circle cx="8" cy="3" r="2" fill="#ff9ab0" opacity=".7"/><path d="M-2 2 l2 4 l2 -4z" fill="#f2c230"/><ellipse cx="0" cy="8" rx="7" ry="5" fill="#c9a070"/></g>`;
  if(S.oraOk)[[-20,-10],[20,-14],[-16,10],[19,8]].forEach(([x,y],i)=>s+=`<text x="${965+x}" y="${50+y}" text-anchor="middle" font-size="9" fill="#e8b828" class="tw" style="animation-delay:${i*.3}s">★</text>`);
- s+=`<rect x="944" y="144" width="42" height="80" rx="6" fill="#f9e8ef"/><g class="pend"><line x1="965" y1="150" x2="965" y2="204" stroke="#c9962a" stroke-width="3"/><circle cx="965" cy="208" r="9" fill="#e8b828"/></g>`;
+ s+=`<rect x="944" y="144" width="42" height="80" rx="6" fill="#f3dde7" stroke="#e2c4d2"/><g class="pend"><line x1="965" y1="150" x2="965" y2="204" stroke="#c9962a" stroke-width="3"/><circle cx="965" cy="208" r="9" fill="url(#gold)"/></g>`;
  
  // egérlyuk
  s+=`<path d="M720 470 v-16 a14 14 0 0 1 28 0 v16z" fill="#1a0a06"/><clipPath id="mclip"><path d="M720 470 v-16 a14 14 0 0 1 28 0 v16z"/></clipPath><g clip-path="url(#mclip)"><g class="peek"><g transform="translate(734 466)"><circle cx="-6" cy="-6" r="4" fill="#9a9eaa"/><circle cx="6" cy="-6" r="4" fill="#9a9eaa"/><ellipse cx="0" cy="0" rx="7" ry="6" fill="#b8bcc8"/><circle cx="-2.5" cy="-1" r="1.2" fill="#2b1a12"/><circle cx="2.5" cy="-1" r="1.2" fill="#2b1a12"/><circle cx="0" cy="1.6" r="1" fill="#ff9ab0"/><path d="M-5 -10 l2 -4 2 3 1 -4 1 4 2 -3 2 4z" fill="#f2c230"/></g></g></g>`;
  // könyvespolc
- s+=`<rect x="754" y="276" width="250" height="330" rx="6" fill="#f0d6e0"/><rect x="766" y="288" width="226" height="306" fill="#f9e8ef"/>`;
+ s+=`<rect x="754" y="276" width="250" height="330" rx="6" fill="url(#paint)" stroke="#e2c4d2"/><rect x="766" y="288" width="226" height="306" fill="#f3dde7"/>`;
  const sh=[['kék','piros','zöld','barna','piros','sárga','lila'],['zöld','piros','kék','piros','barna','sárga','piros','zöld','piros'],['barna','piros','kék']];
- [[288,378],[384,474],[480,594]].forEach(([y0,y1],r)=>{let x=772;sh[r].forEach((c,i)=>{const w=r===1?20:22,hh=(y1-y0)-14-((i*7)%13);if(!(r===1&&i===6&&S.konyv))s+=`<rect x="${x}" y="${y1-hh}" width="${w}" height="${hh}" rx="2" fill="${COL[c]}"/><rect x="${x+3}" y="${y1-hh+10}" width="${w-6}" height="3" fill="rgba(255,255,255,.4)"/>`;x+=w+3;});s+=`<rect x="766" y="${y1}" width="226" height="10" fill="#fffaf7"/>`;});
- s+=`<rect x="886" y="500" width="100" height="94" rx="6" fill="${S.szef?'#4a4f5a':'#d8c6ef'}" stroke="#b9a2de" stroke-width="3"/><circle cx="936" cy="546" r="16" fill="#b9a2de"/><circle cx="936" cy="546" r="5" fill="#c9ccd3"/>`;
+ [[288,378],[384,474],[480,594]].forEach(([y0,y1],r)=>{let x=772;sh[r].forEach((c,i)=>{const w=r===1?20:22,hh=(y1-y0)-14-((i*7)%13);if(!(r===1&&i===6&&S.konyv))s+=`<rect x="${x}" y="${y1-hh}" width="${w}" height="${hh}" rx="2" fill="${COL[c]}"/><rect x="${x}" y="${y1-hh}" width="${w}" height="${hh}" rx="2" fill="url(#book)"/><rect x="${x+3}" y="${y1-hh+10}" width="${w-6}" height="3" fill="url(#gold)" opacity=".8"/><rect x="${x+3}" y="${y1-18}" width="${w-6}" height="2" fill="url(#gold)" opacity=".7"/>`;x+=w+3;});s+=`<rect x="766" y="${y0}" width="226" height="22" fill="url(#shelfSh)"/><rect x="766" y="${y1}" width="226" height="10" fill="url(#paintV)" stroke="#e2c4d2" stroke-width=".8"/>`;});
+ s+=`<rect x="886" y="500" width="100" height="94" rx="6" fill="${S.szef?'#4a4f5a':'url(#safe)'}" stroke="#a48ac8" stroke-width="3"/><circle cx="936" cy="546" r="17" fill="url(#gold)"/><circle cx="936" cy="546" r="12" fill="#b9a2de" stroke="#8a72b0"/><circle cx="936" cy="546" r="4" fill="url(#gold)"/>`;
+ for(let k=0;k<12;k++){const a=k*Math.PI/6;s+=`<line x1="${936+Math.sin(a)*13.5}" y1="${546-Math.cos(a)*13.5}" x2="${936+Math.sin(a)*16}" y2="${546-Math.cos(a)*16}" stroke="#6a5288" stroke-width="1"/>`;}
  if(S.szef)s+=`<rect x="886" y="500" width="100" height="94" rx="6" fill="#1e2028"/><rect x="986" y="500" width="14" height="94" fill="#d8c6ef"/>`;
  // ajtó
- s+=`<rect x="1014" y="140" width="176" height="472" rx="6" fill="#e8bfd0"/><rect x="1026" y="152" width="152" height="460" rx="4" fill="${S.done?'#ffe6a8':'#fde4ee'}"/>`;
- if(!S.done){s+=`<rect x="1042" y="176" width="52" height="130" rx="4" fill="none" stroke="#fffaf7" stroke-width="4"/><rect x="1110" y="176" width="52" height="130" rx="4" fill="none" stroke="#fffaf7" stroke-width="4"/><rect x="1042" y="420" width="52" height="170" rx="4" fill="none" stroke="#fffaf7" stroke-width="4"/><rect x="1110" y="420" width="52" height="170" rx="4" fill="none" stroke="#fffaf7" stroke-width="4"/>`;
+ s+=`<rect x="1014" y="140" width="176" height="472" rx="6" fill="url(#paint)" stroke="#dfb3c6"/><rect x="1026" y="152" width="152" height="460" rx="4" fill="${S.done?'#ffe6a8':'#fde4ee'}"/><rect x="1026" y="152" width="152" height="460" rx="4" fill="url(#shadeR)" opacity=".55"/>`;
+ if(!S.done){[[1042,176,130],[1110,176,130],[1042,420,170],[1110,420,170]].forEach(([x,y,h])=>s+=`<rect x="${x}" y="${y}" width="52" height="${h}" rx="4" fill="url(#shadeB)" opacity=".7"/><rect x="${x+1.5}" y="${y+1.5}" width="52" height="${h}" rx="4" fill="none" stroke="#fff" stroke-width="3"/><rect x="${x}" y="${y}" width="52" height="${h}" rx="4" fill="none" stroke="#e2b6c9" stroke-width="2"/>`);
   s+=`<circle cx="1102" cy="240" r="34" fill="none" stroke="#2f8a4a" stroke-width="14"/><path d="M1102 206 q-16 -12 -20 2 q10 8 20 -2 q10 10 20 2 q-4 -14 -20 -2z" fill="#ff8ac0"/><circle cx="1086" cy="212" r="4" fill="#c8243c"/><circle cx="1118" cy="212" r="4" fill="#c8243c"/>`;
-  s+=`<rect x="1040" y="330" width="124" height="70" rx="8" fill="#2b1a12" stroke="#c9962a" stroke-width="3"/>`;
+  s+=`<rect x="1040" y="330" width="124" height="70" rx="8" fill="#2b1a12" stroke="url(#gold)" stroke-width="4"/>`;
   for(let i=0;i<7;i++)s+=`<rect x="${1048+i*16}" y="352" width="12" height="22" rx="3" fill="${S.letters.length>i?'#f2c230':'#4a3a2a'}" class="${S.letters.length>i?'':'tw'}"/>`;
-  s+=`<text x="1102" y="392" text-anchor="middle" fill="#c9962a" font-size="11" font-family="Nunito">VARÁZSZÁR</text><circle cx="1160" cy="410" r="7" fill="#e8b828"/>`;}
+  s+=`<text x="1102" y="392" text-anchor="middle" fill="#c9962a" font-size="11" font-family="Nunito">VARÁZSZÁR</text><circle cx="1160" cy="410" r="8" fill="url(#gold)" stroke="#8a6014" stroke-width="1"/><circle cx="1158" cy="408" r="2.5" fill="#fff" opacity=".7"/>`;}
  else s+=`<ellipse class="glowp" cx="1102" cy="470" rx="90" ry="140" fill="#fff6c8" opacity=".8"/><g transform="translate(1102 560)"><rect x="-38" y="-40" width="76" height="46" rx="4" fill="#c8243c"/><rect x="-6" y="-40" width="12" height="46" fill="#f2c230"/><rect x="-44" y="-50" width="88" height="14" rx="4" fill="#d83a4e" transform="rotate(-18 -44 -50)"/><path d="M-20 -62 q-6 -18 8 -14 M18 -68 q10 -14 14 0" stroke="#f2c230" stroke-width="5" fill="none" stroke-linecap="round"/></g>`;
  // érintési zónák
  const HS=[['tukor',100,104,140,172],['bura',266,214,42,72],['kandallo',40,296,260,180],['portrek',494,30,240,98],['ablak',508,140,204,212],['levelke',512,380,90,32],['asztal',478,412,264,184],['fa',306,140,170,370],['ajandek',330,500,112,80],['tabla',756,86,152,162],['ora',928,56,74,176],['polc',754,276,250,220],['szef',880,496,112,102],['ajto',1014,140,176,472],['zene',638,346,100,66],['eger',714,436,40,36]];
@@ -537,10 +597,14 @@ const OPEN={
   panel('Karácsonyfa',html(),bind);},
  ajandek(){if(S.doboz){panel('Ajándékdoboz','<p>A doboz üres, a levelet már kivetted.</p>');return;}panel('Ajándékdoboz','<p>Egy szépen becsomagolt doboz a fa alatt. <b>Kis lakat</b> van rajta – kulcs kellene hozzá.</p><svg class="fig" viewBox="0 0 300 200" style="max-width:260px"><rect x="60" y="70" width="180" height="120" rx="8" fill="#c8243c"/><rect x="140" y="70" width="20" height="120" fill="#f2c230"/><rect x="50" y="50" width="200" height="30" rx="6" fill="#d83a4e"/><path d="M150 50 q-40 -40 -50 -8 q16 14 50 8 q34 6 50 -8 q-10 -32 -50 8" fill="#f2c230"/><rect x="170" y="110" width="34" height="30" rx="4" fill="#8a8a8a"/><path d="M176 110 v-10 a11 11 0 0 1 22 0 v10" stroke="#8a8a8a" stroke-width="6" fill="none"/></svg>');},
  tukor(){
-  let g='<svg class="fig" viewBox="0 0 320 380" style="max-width:280px"><defs><linearGradient id="mir2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef5fc"/><stop offset=".5" stop-color="#a9c0d8"/><stop offset="1" stop-color="#e2edf8"/></linearGradient></defs><ellipse cx="160" cy="190" rx="140" ry="175" fill="url(#mir2)" stroke="#c9962a" stroke-width="16"/><path d="M80 110 q40 -60 100 -70" stroke="#fff" stroke-width="10" fill="none" opacity=".7" stroke-linecap="round"/>';
-  if(S.tukor)g+=`<foreignObject x="50" y="120" width="220" height="140"><div xmlns="http://www.w3.org/1999/xhtml" style="font-family:Caveat,cursive;font-size:30px;line-height:1.15;color:#3a2a6a;text-align:center">${esc(LEVEL)}</div></foreignObject>`;
-  g+='</svg>';
-  panel('Tükör',(S.tukor?'<p>A levelet a tükör elé tartod... <b>és a tükörben már olvasható!</b></p>':'<p>Egy elszánt szabadulóművész néz vissza rád a tükörből.</p>')+g);},
+  const mirror=(h)=>'<svg class="fig" viewBox="0 0 320 380" style="max-width:'+h+'px"><defs><linearGradient id="mir2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef5fc"/><stop offset=".5" stop-color="#a9c0d8"/><stop offset="1" stop-color="#e2edf8"/></linearGradient><linearGradient id="mgold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbe08a"/><stop offset=".5" stop-color="#c9962a"/><stop offset="1" stop-color="#8a6014"/></linearGradient></defs><ellipse cx="160" cy="190" rx="140" ry="175" fill="url(#mir2)" stroke="url(#mgold)" stroke-width="16"/><path d="M80 110 q40 -60 100 -70" stroke="#fff" stroke-width="10" fill="none" opacity=".7" stroke-linecap="round"/></svg>';
+  if(!S.tukor){panel('Tükör','<p>Egy elszánt szabadulóművész néz vissza rád a tükörből.</p>'+mirror(280));return;}
+  let n=0;
+  const AB='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const rows=()=>'<div class="cwrow"><span class="cwl">titkos</span>'+[...AB].map(c=>`<span class="cwt">${c}</span>`).join('')+'</div><div class="cwrow"><span class="cwl">igazi</span>'+[...AB].map((c,i)=>`<span class="cwp">${AB[(i-n+26)%26]}</span>`).join('')+'</div>';
+  const html='<p>A levelet a tükör elé tartod... <b>a tükörben már olvasható – de titkosírással írták!</b></p><div class="paper" style="text-align:center">'+esc(LEVEL_KEY)+'<br><b style="letter-spacing:3px;font-size:1.15em">'+esc(LEVEL_CODE)+'</b></div>'+
+   '<div class="cw"><div class="cwhead"><b>Titkosírás-tárcsa</b> · eltolás: <button class="btn ghost hsw" id="cwm" aria-label="eltolás csökkentése">◀</button><b id="cwn">0</b><button class="btn ghost hsw" id="cwp" aria-label="eltolás növelése">▶</button></div><div class="cwbox" id="cwr">'+rows()+'</div><p class="small">Keresd meg a felső sorban a titkos betűt – alatta van az igazi.</p><p class="small">💡 <b>Segítség:</b> a titkosírásban nincsenek ékezetek, ezért az üzenetben pl. Á helyett A, Ö helyett O áll. Megfejtés után gondold hozzá az ékezeteket!</p></div>';
+  panel('Tükör',html,pb=>{const upd=d=>{n=(n+d+26)%26;$('cwn').textContent=n;$('cwr').innerHTML=rows();sfx.click();};$('cwm').onclick=()=>upd(-1);$('cwp').onclick=()=>upd(1);});},
  polc(){
   const sh=[['kék','piros','zöld','barna','piros','sárga','lila'],['zöld','piros','kék','piros','barna','sárga','piros','zöld','piros'],['barna','piros','kék','zöld','piros','sárga']];
   const fl=['„Óraművek és fogaskerekek” – Drosselmeyer kedvence.','„Hogyan törjünk diót elegánsan?” Érdekes, de nem segít.','Egy atlasz az Édességek birodalmáról.','„Egér–magyar szótár”. Hmm, gyanús...','Egy balettkönyv, tele piruett-rajzokkal.','Üres napló, csak a dátumok vannak benne.'];
@@ -548,13 +612,11 @@ const OPEN={
   sh.forEach((row,r)=>{h+='<div class="shelf">';row.forEach((c,i)=>{const w=30+((i*5+r*3)%14),hh=70+((i*11+r*7)%24);const out=r===1&&i===6&&S.konyv;h+=`<button class="book${out?' out':''}" data-r="${r}" data-i="${i}" style="width:${w}px;height:calc(${hh}px * var(--bk,1));background:${COL[c]}" aria-label="${c} könyv"></button>`;});h+='</div>';});
   panel('Könyvespolc',h,pb=>pb.querySelectorAll('.book').forEach(b=>b.onclick=()=>{const r=+b.dataset.r,i=+b.dataset.i;if(r===1&&i===6){if(!S.konyv){S.konyv=true;letter('Ó');give('kotta');save();b.classList.add('out');room();setTimeout(()=>panel('Könyvespolc','<p>Kihúzod a könyvet... <b>mögötte egy aranybetű csillog</b>, a könyvből pedig egy összehajtott kotta hullik ki!</p><div style="display:flex;justify-content:center;gap:14px;align-items:center"><div class="tile" style="width:60px;height:72px;font-size:40px">Ó</div><div style="width:90px">'+ITEMS.kotta.svg+'</div></div>'),400);}else toast('Ez az a könyv, ami mögött az Ó volt.');return;}b.classList.add('out');setTimeout(()=>b.classList.remove('out'),900);sfx.click();toast(fl[(r*7+i)%fl.length]);}));},
  tabla(){
-  const row=(y,a,b,res)=>`<use href="#${a}" x="80" y="${y}" width="60" height="60"/><text x="160" y="${y+44}" fill="#e8f0e0" font-size="44" font-family="Caveat">+</text><use href="#${b}" x="200" y="${y}" width="60" height="60"/><text x="290" y="${y+44}" fill="#e8f0e0" font-size="44" font-family="Caveat">= ${res}</text>`;
-  let g='<svg class="fig" viewBox="0 0 600 360"><defs>'+SYM+'</defs><rect width="600" height="360" rx="10" fill="#7a4a2a"/><rect x="16" y="16" width="568" height="328" fill="#2f4a3a"/>'+row(30,'sTree','sTree',10)+row(110,'sTree','sStar',8)+row(190,'sStar','sBell',7);
-  g+='<text x="80" y="310" fill="#ffd84a" font-size="40" font-family="Caveat">A széf kódja:</text><use href="#sStar" x="330" y="268" width="56" height="56"/><use href="#sBell" x="400" y="268" width="56" height="56"/><use href="#sTree" x="470" y="268" width="56" height="56"/></svg>';
-  panel('Krétatábla',g);},
+  const g='<svg class="fig" viewBox="0 0 640 380"><defs>'+SYM+'<linearGradient id="slate" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a5a48"/><stop offset="1" stop-color="#243a2e"/></linearGradient></defs><rect width="640" height="380" rx="10" fill="#7a4a2a"/><rect x="16" y="16" width="608" height="348" fill="url(#slate)"/>'+BOARD(56,40,1,'#e8f0e0')+'</svg>';
+  panel('Krétatábla',g+'<p class="small">Figyelj jól: nem minden képen ugyanannyi minden van!</p>');},
  szef(){
   if(S.szef){panel('Széf','<p>A széf nyitva és üres.</p>');return;}
-  let v='';panel('Széf','<p>Háromjegyű kódot vár.</p><div class="disp" id="sd">___</div><div class="keys">'+[1,2,3,4,5,6,7,8,9,'C',0,'OK'].map(k=>`<button data-k="${k}">${k}</button>`).join('')+'</div>',pb=>pb.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;sfx.click();if(k==='C')v='';else if(k==='OK'){if(v==='345'){S.szef=true;give('lampa');letter('T');room();panel('Széf','<p><b>Pittyen, és kinyílik a széf!</b> Benne egy aranybetű és a Cukortündér csillagos varázspálcája!</p><div style="display:flex;justify-content:center;gap:14px;align-items:center"><div class="tile" style="width:60px;height:72px;font-size:40px">T</div><div style="width:90px">'+ITEMS.lampa.svg+'</div></div>');return;}sfx.no();toast('Hibás kód! A kijelző pirosan villan.');v='';}else if(v.length<3)v+=k;$('sd').textContent=(v+'___').slice(0,3);}));},
+  let v='';panel('Széf','<p>Háromjegyű kódot vár.</p><div class="disp" id="sd">___</div><div class="keys">'+[1,2,3,4,5,6,7,8,9,'C',0,'OK'].map(k=>`<button data-k="${k}">${k}</button>`).join('')+'</div>',pb=>pb.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;sfx.click();if(k==='C')v='';else if(k==='OK'){if(v==='583'){S.szef=true;give('lampa');letter('T');room();panel('Széf','<p><b>Pittyen, és kinyílik a széf!</b> Benne egy aranybetű és a Cukortündér csillagos varázspálcája!</p><div style="display:flex;justify-content:center;gap:14px;align-items:center"><div class="tile" style="width:60px;height:72px;font-size:40px">T</div><div style="width:90px">'+ITEMS.lampa.svg+'</div></div>');return;}sfx.no();toast('Hibás kód! A kijelző pirosan villan.');v='';}else if(v.length<3)v+=k;$('sd').textContent=(v+'___').slice(0,3);}));},
  ablak(){
   let g='<svg class="fig" viewBox="0 0 600 380"><defs><linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1a46"/><stop offset="1" stop-color="#2d5a9e"/></linearGradient></defs><rect width="600" height="380" rx="10" fill="#6b3f22"/><rect x="16" y="16" width="568" height="348" fill="url(#sky2)"/><circle cx="470" cy="80" r="36" fill="#fff6c8"/>';
   for(let i=0;i<26;i++)g+=`<circle cx="${30+(i*97)%540}" cy="${30+(i*53)%170}" r="${1+(i%3)}" fill="#fff" opacity=".8"/>`;
@@ -596,16 +658,16 @@ const STEPS=[
  {k:'fiok',t:'Íróasztal fiókja',av:()=>true,dn:()=>S.fiok,h:['Olvasd el a levelet az íróasztalon – az utóiratban fontos dolog áll.','A falon három díszkatona lóg. Nézd meg az érmeiket (a csillagokat) és a kabátjukon a gombokat.','1 érem: Kristóf, 4 gomb. 2 érem: Hugó, 7 gomb. 3 érem: Ferdinánd, 2 gomb. A kód: 472.']},
  {k:'fa',t:'Karácsonyfa',av:()=>S.fiok,dn:()=>S.faOk,h:['A fiókban talált díszkártya a karácsonyfáról szól. Koppints a fára, és a díszekre koppintva változtasd a színüket.','Az arany legalul van. Mivel a piros nem érintheti az aranyat, nem lehet a 3. helyen.','Fentről lefelé: piros, zöld, kék, arany.']},
  {k:'doboz',t:'Ajándékdoboz',av:()=>S.faOk,dn:()=>S.doboz,h:['Amikor a fa csillaga kigyulladt, leesett valami. Nézd meg a tárgyaidat!','Válaszd ki a rézkulcsot, aztán koppints a fa alatti ajándékdobozra.']},
- {k:'tukor',t:'Fordított levél',av:()=>S.doboz,dn:()=>S.tukor,h:['A dobozban talált levél írása furcsa... mintha fordítva írták volna.','A szobában van valami, ami mindent megfordít. Válaszd ki a levelet, és koppints a kandalló fölötti tükörre.']},
- {k:'konyv',t:'Könyvespolc',av:()=>S.tukor,dn:()=>S.konyv,h:['A tükörben olvasható levél a könyvespolcra küld.','Csak a középső polcot nézd, és ott is csak a piros könyveket számold balról.','A középső polcon balról a harmadik piros könyv – összesen a hetedik könyv.']},
+ {k:'tukor',t:'Furcsa levél',av:()=>S.doboz,dn:()=>S.tukor,h:['A dobozban talált levél írása furcsa... mintha fordítva írták volna.','A szobában van valami, ami mindent megfordít. Válaszd ki a levelet, és koppints a kandalló fölötti tükörre.']},
+ {k:'konyv',t:'Titkos üzenet',av:()=>S.tukor,dn:()=>S.konyv,h:['A tükörben olvasható üzenet eltolt ábécével van titkosítva. A kulcs: ahány díszkatona vigyáz a szobára – nézd meg a falon!','3 díszkatona van, tehát minden betűt 3-mal kell visszatolni: D→A, E→B, F→C... A tükörnél lévő titkosírás-tárcsán állítsd az eltolást 3-ra, és olvasd le az igazi betűket.','Az üzenet: MÁSODIK POLC, HARMADIK PIROS KÖNYV. A középső polcon balról a harmadik piros könyvet húzd ki.']},
  {k:'zene',t:'Zenedoboz',av:()=>S.konyv,dn:()=>S.zene,h:['A könyv mögül egy kotta került elő. Az íróasztalon álló zenedobozhoz tartozik!','Koppints a zenedobozra, és jegyezd meg jól a kotta színeit balról jobbra. Utána a kotta eltűnik, és fejből kell lejátszanod. Bármikor megnézheted újra.','A sorrend: kék, rózsaszín, kék, lila, arany, zöld.']},
- {k:'szef',t:'Széf',av:()=>true,dn:()=>S.szef,h:['A krétatáblán egy rejtvény van, a széf pedig a könyvespolc alján.','Ha két dió együtt 10, akkor egy dió 5. Ebből kiszámolhatod a cukorkát, abból az egeret.','Dió = 5, cukorka = 3, egér = 4. A kód: 345.']},
+ {k:'szef',t:'Széf',av:()=>true,dn:()=>S.szef,h:['A krétatáblán egy rejtvény van, a széf pedig a könyvespolc alján. Figyelj: néhány képen KÉT dió, cukorka vagy egér van!','Az első sorban három dió együtt 12, tehát egy dió 4. A második sorban egy dió és KÉT cukorka 10 – ebből kijön a cukorka. Utána a harmadik sorból az egér.','Dió = 4, cukorka = 3, egér = 5. A kód sorrendje: egér (5), KÉT dió (8), cukorka (3). A kód: 583.']},
  {k:'uv',t:'Varázspálca',av:()=>S.szef,dn:()=>S.uvAblak,h:['A széfben talált varázspálca fénye a láthatatlan írást mutatja meg.','Az ablaküveg kicsit párás, mintha írtak volna rá. Válaszd ki a pálcát, és koppints az ablakra.']},
  {k:'tuz',t:'Kandalló',av:()=>true,dn:()=>S.kand,h:['A kandalló lángjai mögött csillog valami. Valahogy el kellene oltani a tüzet!','Odakint rengeteg a hó... Nyisd ki az ablakot!','Gyúrj hógolyót az ablakpárkányon lévő hóból, válaszd ki, és koppints vele a kandallóra.']},
  {k:'ora',t:'Falióra',av:()=>S.uvAblak,dn:()=>S.oraOk,h:['Az ablakon megjelent írás az órára vonatkozik: ki kell számolnod, mikor végzett keresztapa a rejtegetéssel.','Számold meg a hóban táncoló balerinákat (ennyi órakor kezdett), és a zoknikat a kandallón (annyiszor 20 percig dolgozott). Vigyázz: ha egy óránál több jön ki, a kis mutató is továbblép!','3 balerina: 3 órakor kezdett. 4 zokni × 20 perc = 80 perc, vagyis 1 óra 20 perc. Ezért 4 óra 20 percre kell állítani: a kis (piros) mutató a 4-re, a nagy (kék) mutató is a 4-re mutasson.']},
  {k:'ajto',t:'Varázszár',av:()=>S.letters.length===7,dn:()=>S.done,h:['Megvan mind a hét betű! Koppints az ajtóra.','Nézd meg az üres üvegburát a kandallón: oda kerül majd az ajándékod. Rakd ki: DIÓTÖRŐ!']}
 ];
-const TAP2STEP={asztal:'fiok',portrek:'fiok',levelke:'fiok',fa:'fa',ajandek:'doboz',tukor:'tukor',polc:'konyv',zene:'zene',tabla:'szef',szef:'szef',kandallo:'tuz',ablak:()=>!S.uvAblak&&S.szef?'uv':(S.uvAblak&&!S.oraOk?'ora':'tuz'),ora:'ora',ajto:'ajto',bura:'ajto'};
+const TAP2STEP={asztal:'fiok',portrek:'fiok',levelke:'fiok',fa:'fa',ajandek:'doboz',tukor:()=>S.tukor?'konyv':'tukor',polc:'konyv',zene:'zene',tabla:'szef',szef:'szef',kandallo:'tuz',ablak:()=>!S.uvAblak&&S.szef?'uv':(S.uvAblak&&!S.oraOk?'ora':'tuz'),ora:'ora',ajto:'ajto',bura:'ajto'};
 let lastStep=null;
 function showHint(want){
  const open=STEPS.filter(s=>s.av()&&!s.dn()),done=STEPS.filter(s=>s.dn());
@@ -634,7 +696,7 @@ function showEnd(){
   `<p class="ck">OKLEVÉL</p><h3>A Diótörő varázsa</h3><p class="lead">Ezt az oklevelet büszkén kapja</p><div class="who">${esc(nm())}</div>
   <p class="txt">aki karácsony estéjén megfejtette Drosselmeyer keresztapa összes rejtvényét, megtalálta mind a hét aranybetűt, és rátalált a karácsonyi ajándékára.</p>
   <div class="stats"><span>⏱ Idő: ${fmt(S.el)}</span><span>💡 Tippek: ${S.hints}</span></div>
-  <div class="foot"><div class="sig">${d.getFullYear()}. ${ho} ${d.getDate()}.<small>dátum</small></div>${seal}<div class="sig">Drosselmeyer<small>keresztapa</small></div></div>`;
+  <div class="foot">${seal}<div class="signat"><svg class="sigsvg" viewBox="0 0 260 72" aria-label="Drosselmeyer aláírása"><text x="132" y="46" text-anchor="middle" font-family="Dancing Script, cursive" font-weight="700" font-size="42" fill="#2a2a6a" transform="rotate(-4 132 40)">Drosselmeyer</text><path d="M34 60 C84 70 168 50 226 57 C238 59 242 50 232 47" stroke="#2a2a6a" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg><div class="sigline"></div><small>Drosselmeyer keresztapa</small><small>${d.getFullYear()}. ${ho} ${d.getDate()}.</small></div></div>`;
  $('end').classList.add('on');$('end').scrollTop=0;
 }
 $('again').onclick=()=>{S=fresh();save();$('end').classList.remove('on');setSel(null);room();renderInv();intro();};
@@ -647,7 +709,7 @@ function introArt(){let g='';for(let i=0;i<14;i++)g+=`<g transform="translate(${
 function intro(){introArt();
  const b=$('introBtns');b.innerHTML='';
  const ni=$('nameIn'),box=ni.parentNode;ni.value=S.name||PRE;box.style.display=(S.started&&!S.done)?'none':'';
- const go=f=>{audio();if(f){const n=ni.value.trim().replace(/\s+/g,' ').slice(0,20);if(!n){box.style.display='';box.classList.remove('bad');void box.offsetWidth;box.classList.add('bad');ni.focus();toast('Előbb írd be a neved!');return;}S=fresh();S.name=n;}S.started=true;save();$('intro').classList.remove('on');room();renderInv();startTimer();musStart();setTimeout(()=>toast('Kezdd az íróasztalon heverő levéllel!'),600);};
+ const go=f=>{audio();if(f){const n=ni.value.trim().replace(/\s+/g,' ').slice(0,20);if(!n){box.style.display='';box.classList.remove('bad');void box.offsetWidth;box.classList.add('bad');ni.focus();toast('Előbb írd be a neved!');return;}S=fresh();S.name=n;}goFS();S.started=true;save();$('intro').classList.remove('on');room();renderInv();startTimer();musStart();setTimeout(()=>toast('Kezdd az íróasztalon heverő levéllel!'),600);};
  if(S.started&&!S.done){const x=document.createElement('button');x.className='btn';x.textContent='Folytatom ('+S.letters.length+'/7 betű)';x.onclick=()=>go(false);b.appendChild(x);const y=document.createElement('button');y.className='btn ghost';y.textContent='Új játék';y.onclick=()=>{if(box.style.display==='none'){box.style.display='';ni.value='';ni.focus();return;}go(true);};b.appendChild(y);}
  else{const x=document.createElement('button');x.className='btn red';x.textContent='Kezdjük! 🔑';x.onclick=()=>go(true);b.appendChild(x);}
  ni.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ni.blur();const x=b.querySelector('.btn.red')||b.querySelector('.btn.ghost');if(x)x.click();}};
