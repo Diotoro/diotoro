@@ -2,722 +2,111 @@
 <html lang="hu">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Diótörő varázsa">
-<meta name="theme-color" content="#7a3a72">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" type="image/png" href="icon-192.png">
-<title>A Diótörő varázsa</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Levél a Mikulástól</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=Caveat:wght@600;700&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Dancing+Script:wght@700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: titokzatos, meleg, kicsit izgalmas – 12 éves lánynak szóló karácsonyi szabadulószoba
-   IDEA: a Mikulás meghitt, gyertyafényes dolgozószobája, ahol minden tárgy rejt valamit
-   PICTURE: teljes képernyős szobajelenet – kandalló, tükör, karácsonyfa, ablak, íróasztal, tábla, óra, könyvespolc, ajtó
-   COLOUR and TYPE: mély bordó tapéta, sötét fa, arany fények, fenyőzöld; Nunito a felületre, Caveat a kézzel írt levelekre
-   LAYOUT: fent sáv (betűk, idő, tipp), középen a szoba, lent a tárgyak; fekvő nézetre tervezve */
+/* VOICE: meleg, titokzatos, mesés – a Mikulás levele két lánynak
+   IDEA: egy pecsétes boríték, ami az Északi-sarkról érkezett, és koppintásra kinyílik
+   PICTURE: havas éjszakában lebegő piros boríték aranypecséttel, belőle kicsúszó levélpapír
+   COLOUR and TYPE: éjkék ég, mikulásvörös boríték, arany pecsét, krémszínű papír; Dancing Script + Caveat kézírás, Nunito gombok
+   LAYOUT: egy képernyő, középen a boríték; nyitás után a levél tölti ki, alján a belépő gomb */
+:root{color-scheme:dark;--sky:#0c1638;--sky2:#1d2f66;--red:#c8243c;--red2:#9e1a2e;--gold:#e8b828;--paper:#fff8ec;--ink:#3a2a6a}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;overflow:hidden;background:#4a1f45;color:#3b2418;font-family:Nunito,system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation}
-#app{position:fixed;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-#top{height:50px;display:flex;align-items:center;gap:8px;padding:0 10px;background:linear-gradient(90deg,#7a3a72,#5a2a62);color:#fff0f7}
-#top .ttl{font-family:"Dancing Script",cursive;font-weight:700;font-size:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
-.chip{background:rgba(255,220,240,.15);border:1.5px solid rgba(255,200,230,.6);border-radius:999px;padding:5px 12px;font-weight:600;font-size:16px;white-space:nowrap;color:#fff0f7}
-button.chip{cursor:pointer;font-family:inherit;min-height:38px}
-button.chip.off{opacity:.45;text-decoration:line-through}
-#stage{flex:1;position:relative;min-height:0}
-#stage{background:linear-gradient(#f8dbe7 0 50%,#efd6bd 50%);overflow:hidden}
-#room{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
-#stage::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse 75% 85% at 50% 48%,rgba(255,190,120,0) 55%,rgba(110,40,90,.18) 85%,rgba(60,15,55,.38) 100%)}
-@keyframes snow{from{transform:translateY(-30px)}to{transform:translateY(200px)}}
-.snow{animation:snow linear infinite}
-@keyframes glowp{0%,100%{opacity:.75}50%{opacity:1}}
-.glowp{animation:glowp 1.8s ease-in-out infinite}
-@keyframes candle{0%,100%{transform:scale(1,1) rotate(-2deg)}40%{transform:scale(.92,1.12) rotate(3deg)}70%{transform:scale(1.05,.95) rotate(-1deg)}}
-.flame{transform-box:fill-box;transform-origin:50% 100%;animation:candle .9s ease-in-out infinite}
-@keyframes peek{0%,62%,100%{transform:translateY(18px)}70%,90%{transform:translateY(0)}}
-.peek{animation:peek 7s ease-in-out infinite}
-@keyframes lights{0%,100%{opacity:.45}50%{opacity:1}}
-.lt{animation:lights 1.4s ease-in-out infinite}
-@keyframes domeShine{0%,100%{opacity:.25}50%{opacity:.7}}
-.dshine{animation:domeShine 3s ease-in-out infinite}
-#fly{position:fixed;left:50%;top:45%;z-index:30;pointer-events:none;display:none;transform:translate(-50%,-50%)}
-#fly.on{display:block;animation:flyPop 1.5s ease-in forwards}
-#fly .big{width:92px;height:110px;font-size:62px;border-radius:16px;box-shadow:0 5px 0 #a8780c,0 0 40px 12px rgba(255,216,74,.75)}
-#fly .itm{width:110px;height:110px;background:#fff8fb;border-radius:22px;padding:12px;box-shadow:0 0 40px 12px rgba(255,216,74,.7)}
-@keyframes flyPop{0%{transform:translate(-50%,-50%) scale(.2) rotate(-20deg);opacity:0}22%{transform:translate(-50%,-50%) scale(1.15) rotate(6deg);opacity:1}45%{transform:translate(-50%,-50%) scale(1) rotate(0)}100%{transform:translate(-50%,calc(-50% + 42vh)) scale(.35);opacity:0}}
-.spark{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px;border-radius:50%;background:#ffd84a;box-shadow:0 0 8px #fff3a0;animation:spark .8s ease-out forwards}
-@keyframes spark{from{transform:translate(0,0) scale(1);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
-.tile.new{animation:tnew 1.2s ease-out 3}
-@keyframes tnew{0%,100%{box-shadow:0 3px 0 #a8780c,inset 0 2px 0 rgba(255,255,255,.6)}50%{box-shadow:0 3px 0 #a8780c,0 0 18px 6px rgba(255,216,74,.9)}}
-.hs{fill:transparent;cursor:pointer}
-.hs:hover{fill:rgba(255,230,150,.07)}
-body.sel .hs:hover{fill:rgba(140,255,170,.12)}
-#inv{height:84px;display:flex;align-items:center;gap:8px;padding:6px 10px;background:linear-gradient(#5a2a62,#4a1f52);overflow-x:auto}
-.slot{flex:none;width:64px;height:64px;border-radius:14px;background:rgba(255,220,240,.08);border:2px dashed rgba(255,190,225,.35);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:6px;position:relative}
-.slot.has{border:2px solid rgba(255,190,225,.8);background:rgba(255,240,248,.92)}
-.slot.on{border-color:#8dffa8;box-shadow:0 0 0 3px rgba(141,255,168,.35);background:rgba(141,255,168,.15)}
-.slot svg{width:100%;height:100%}
-.sep{flex:none;width:2px;height:50px;background:rgba(255,214,110,.25);margin:0 4px}
-.tile{flex:none;width:42px;height:50px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:26px;color:#5a3a08;background:linear-gradient(#ffe48a,#e8b828);box-shadow:0 3px 0 #a8780c,inset 0 2px 0 rgba(255,255,255,.6)}
-.tile.empty{background:rgba(255,233,176,.08);box-shadow:none;border:2px dashed rgba(255,214,110,.3);color:transparent}
-#selbar{position:absolute;left:50%;top:6px;transform:translateX(-50%);background:rgba(20,60,32,.92);color:#d9ffe2;border:2px solid #8dffa8;border-radius:999px;padding:6px 8px 6px 16px;font-size:15px;display:none;align-items:center;gap:8px;white-space:nowrap;z-index:4}
-#selbar button{font:600 14px Nunito,sans-serif;border:none;border-radius:999px;padding:6px 12px;cursor:pointer;background:#d9ffe2;color:#14502a}
-#toast{position:absolute;left:50%;top:52px;transform:translateX(-50%) translateY(-20px);opacity:0;transition:.25s;background:#fff8fb;border:3px solid #f4b6d2;border-radius:16px;padding:10px 16px;font-size:17px;font-weight:500;max-width:min(560px,92%);text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.4);z-index:5;pointer-events:none}
-#toast.on{opacity:1;transform:translateX(-50%)}
-.ov{position:fixed;inset:0;background:rgba(60,20,60,.6);display:none;align-items:center;justify-content:center;z-index:20;padding:10px}
-.ov.on{display:flex}
-.card{background:#fff8fb;border-radius:24px;border:4px solid #f4b6d2;box-shadow:0 18px 50px rgba(0,0,0,.6);width:min(720px,100%);max-height:96%;overflow:auto;padding:16px 18px;position:relative;text-align:center}
-.card h2{margin:0 36px 8px;font-family:"Dancing Script",cursive;font-size:32px;color:#a8327e;line-height:1.1}
-.card p{font-size:17px;line-height:1.45;margin:8px 0}
-.x{position:absolute;top:8px;right:10px;width:40px;height:40px;border-radius:50%;border:none;background:#fbe3ee;font-size:22px;cursor:pointer;color:#7a3a62}
-.btn{font:700 19px Nunito,sans-serif;background:#e0559a;color:#fff;border:none;border-radius:999px;padding:11px 24px;margin:6px;cursor:pointer;min-height:48px;box-shadow:0 4px 0 #a8326e}
-.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #a8326e}
-.btn.red{background:#8a5ad0;box-shadow:0 4px 0 #5e3a98}
-.btn.ghost{background:#fbe3ee;color:#7a3a62;box-shadow:0 4px 0 #ecc0d4}
-.paper{font-family:Caveat,cursive;font-size:25px;line-height:1.3;text-align:left;background:#fff5fa;background-image:repeating-linear-gradient(transparent 0 31px,#f3d0e0 31px 32px);padding:14px 20px;border-radius:6px;box-shadow:inset 0 0 30px rgba(180,140,60,.25);color:#3a2a6a}
-.mirror{transform:scaleX(-1)}
-.wheels{display:flex;justify-content:center;gap:14px;margin:12px 0}
-.wheel{display:flex;flex-direction:column;align-items:center;gap:4px}
-.wheel button{width:58px;height:44px;border:none;border-radius:12px;background:#e8d5b5;font-size:20px;cursor:pointer;color:#5a3a20}
-.wheel .d{width:58px;height:66px;border-radius:12px;background:#2b1a12;color:#ffe48a;font-size:40px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 4px 10px rgba(0,0,0,.6)}
-.keys{display:grid;grid-template-columns:repeat(3,64px);gap:8px;justify-content:center;margin:10px 0}
-.keys button{height:54px;border:none;border-radius:12px;background:#c9ccd3;font:700 24px Nunito,sans-serif;cursor:pointer;color:#2b2b33;box-shadow:0 3px 0 #9a9ea8}
-.disp{font:700 34px Nunito,monospace;letter-spacing:10px;background:#123;color:#7dffb0;border-radius:10px;padding:6px 16px;display:inline-block;min-width:150px;box-shadow:inset 0 3px 8px #000}
-.shelf{display:flex;align-items:flex-end;gap:4px;padding:6px 10px 0;border-bottom:12px solid #6b3f22;margin:6px 0;min-height:96px;justify-content:center;flex-wrap:wrap}
-.book{border:none;border-radius:4px 4px 2px 2px;cursor:pointer;box-shadow:inset -4px 0 0 rgba(0,0,0,.18),inset 3px 0 0 rgba(255,255,255,.15);transition:transform .2s;padding:0}
-.book:hover{transform:translateY(-4px)}
-.book.out{transform:translateY(-30px) rotate(-8deg)}
-.slots{display:flex;justify-content:center;gap:8px;margin:14px 0}
-.slots .tile{width:50px;height:60px;font-size:32px}
-.pick{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:10px 0}
-.pick .tile{cursor:pointer;border:none;font-family:inherit}
-.pick .tile.used{opacity:.25;pointer-events:none}
-.fig{width:100%;max-width:620px;display:block;margin:0 auto}
-.small{font-size:15px;color:#7a5a40}
-.cw{margin:10px 0 4px}.cwhead{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;font-size:16px}
-.cwbox{overflow-x:auto;padding:6px 0;-webkit-overflow-scrolling:touch}
-.cwrow{display:flex;gap:2px;justify-content:flex-start;width:max-content;margin:0 auto 3px}
-.cwrow span{flex:none;width:20px;height:26px;display:flex;align-items:center;justify-content:center;font:800 14px Nunito,sans-serif;border-radius:4px}
-.cwrow .cwl{width:46px;font-size:11px;font-weight:700;color:#7a5a40;justify-content:flex-end;padding-right:4px}
-.cwt{background:#3d3550;color:#ffd84a}.cwp{background:#fff3c8;color:#5a3a08}
-.hands{display:flex;justify-content:center;gap:18px;flex-wrap:wrap}.hands>div{text-align:center}
-#hintTxt{font-size:17px;line-height:1.45}
-.hprog{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 0 10px}
-.hc{font-size:13.5px;padding:3px 10px;border-radius:999px;white-space:nowrap}
-.hc.ok{background:#d9f5e2;color:#14502a}.hc.open{background:#fff3c8;color:#7a5a08;font-weight:700}
-.hsw{font-size:15px!important;min-height:38px!important;padding:6px 14px!important;margin:4px!important}
-@keyframes flick{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.12) translateY(-2px)}}
-.fire{transform-origin:170px 470px;animation:flick .5s ease-in-out infinite}
-.fire2{transform-origin:170px 470px;animation:flick .7s ease-in-out infinite reverse}
-@keyframes pend{0%,100%{transform:rotate(12deg)}50%{transform:rotate(-12deg)}}
-.pend{transform-origin:965px 150px;animation:pend 2s ease-in-out infinite}
-@keyframes tw{0%,100%{opacity:.35}50%{opacity:1}}
-.tw{animation:tw 1.6s ease-in-out infinite}
-#rot{display:none}
-@media (orientation:portrait) and (max-width:700px){#rot{display:flex;position:fixed;inset:auto 10px 96px 10px;z-index:6;background:#fff8fb;border:3px solid #f4b6d2;border-radius:16px;padding:10px 14px;align-items:center;gap:10px;font-size:16px}#rot button{margin-left:auto}#top .ttl{font-size:14px}}
-@media (max-height:420px){#top{height:44px}#inv{height:72px}.slot{width:56px;height:56px}.tile{width:36px;height:44px;font-size:22px}.card{padding:10px 14px}.card h2{font-size:20px}.card p{font-size:16px}}
-@media (orientation:landscape) and (max-height:560px){
- #app{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:42px minmax(0,1fr)}
- #top{grid-column:1/3;height:42px}
- #stage{grid-column:1;grid-row:2}
- #inv{grid-column:2;grid-row:2;height:auto;display:grid;grid-template-columns:repeat(2,48px);grid-auto-rows:min-content;align-content:center;gap:6px;overflow-y:auto;overflow-x:hidden;padding:6px 8px}
- .slot{width:48px;height:48px;padding:4px}
- .sep{grid-column:1/3;width:100%;height:2px;margin:2px 0}
- #inv .tile{width:48px;height:34px;font-size:20px;border-radius:7px}
- .fig{max-height:56vh}
- .card{padding:10px 14px}.card h2{font-size:20px;margin-bottom:4px}.card p{font-size:15.5px;margin:4px 0}
- :root{--bk:.6}
- .shelf{min-height:56px;margin:4px 0;border-bottom-width:9px}
- .btn{min-height:42px;padding:8px 18px;font-size:17px}
- .wheel .d{height:52px;font-size:32px}.wheel button{height:36px}
- .keys{grid-template-columns:repeat(6,54px)}.keys button{height:42px}
- .paper{font-size:21px;line-height:1.25;background-image:repeating-linear-gradient(transparent 0 25px,#e8d8b0 25px 26px)}
-}
-@media (prefers-reduced-motion:reduce){.fire,.fire2,.pend,.tw,.snow,.glowp,.flame,.peek,.lt,.dshine{animation:none}.snow{display:none}}
-.namebox{margin:10px auto 4px;max-width:360px;text-align:left}
-.namebox label{display:block;font-weight:700;font-size:16px;color:#a8327e;margin-bottom:6px;text-align:center}
-.namebox input{width:100%;font:700 20px Nunito,system-ui,sans-serif;padding:10px 14px;border-radius:14px;border:3px solid #f4b6d2;background:#fff;color:#3b2418;text-align:center;outline:none;-webkit-user-select:text;user-select:text}
-.namebox input:focus{border-color:#e0559a;box-shadow:0 0 0 4px rgba(224,85,154,.2)}
-.namebox.bad input{border-color:#c8243c;animation:shake .4s}
-@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
-#end{overflow:auto;justify-content:flex-start;padding:14px 10px 20px}
-#end .endtop{font-size:17px;max-width:640px;margin:4px auto 10px;line-height:1.4}
-.cert{position:relative;width:min(680px,100%);margin:0 auto;background:radial-gradient(ellipse at 50% 40%,#fffaf0,#f7e6c4);color:#3b2418;border-radius:10px;padding:clamp(18px,4vw,34px) clamp(18px,5vw,44px);box-shadow:0 18px 50px rgba(0,0,0,.55);border:3px solid #c9962a;outline:6px double #c9962a;outline-offset:-14px;text-align:center}
-.cert .corner{position:absolute;width:46px;height:46px}
-.cert .corner.tl{left:6px;top:6px}.cert .corner.tr{right:6px;top:6px;transform:scaleX(-1)}.cert .corner.bl{left:6px;bottom:6px;transform:scaleY(-1)}.cert .corner.br{right:6px;bottom:6px;transform:scale(-1)}
-.cert .ck{font:800 clamp(14px,2.4vw,17px) Nunito,sans-serif;letter-spacing:.3em;color:#a8327e;margin:0}
-.cert h3{font-family:"Dancing Script",cursive;font-size:clamp(40px,7vw,60px);color:#7a3a72;margin:0;line-height:1.1}
-.cert .lead{font-size:clamp(15px,2.4vw,17px);margin:6px 0 0}
-.cert .who{font-family:"Dancing Script",cursive;font-size:clamp(36px,7vw,56px);color:#c8243c;line-height:1.15;margin:4px auto 2px;padding:0 10px 2px;border-bottom:2px solid #c9962a;display:inline-block;min-width:60%;overflow-wrap:anywhere}
-.cert .txt{font-size:clamp(15px,2.4vw,17px);line-height:1.45;margin:8px auto;max-width:480px}
-.cert .stats{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:10px 0 6px}
-.cert .stats span{background:#fff;border:2px solid #e8c98a;border-radius:999px;padding:4px 14px;font-weight:700;font-size:15px;white-space:nowrap}
-.cert .foot{display:flex;align-items:center;justify-content:center;gap:clamp(10px,3vw,22px);margin-top:10px}
-.cert .signat{display:flex;flex-direction:column;align-items:center;text-align:center}
-.cert .sigsvg{width:clamp(170px,32vw,240px);height:auto;display:block;margin-bottom:-4px}
-.cert .sigline{width:clamp(170px,32vw,240px);border-top:1.5px solid #8a6a40}
-.cert .signat small{display:block;font:600 12.5px Nunito,sans-serif;color:#7a5a40;line-height:1.35}
-.cert .sig{font-family:Caveat,cursive;font-size:clamp(22px,3.6vw,28px);color:#3a2a6a;border-top:1.5px solid #8a6a40;padding-top:2px;line-height:1.1}
-.cert .sig small{display:block;font:600 12px Nunito,sans-serif;color:#7a5a40}
-.cert .seal{width:clamp(64px,11vw,86px);height:auto}
-@media (orientation:landscape) and (max-height:560px){#end{padding:8px 10px 14px}#end h1#endH{font-size:24px;margin:0 0 6px}#end .endtop{display:none}.cert{padding:12px 34px 10px;outline-offset:-11px}.cert .ck{font-size:12px}.cert h3{font-size:26px}.cert .lead{font-size:13px;margin:2px 0 0}.cert .who{font-size:30px;margin:0 auto}.cert .txt{font-size:13.5px;margin:4px auto;line-height:1.3}.cert .stats{margin:4px 0 2px}.cert .stats span{font-size:13px;padding:2px 10px}.cert .foot{margin-top:2px}.cert .sigsvg,.cert .sigline{width:160px}.cert .signat small{font-size:11px}.cert .seal{width:44px}.cert .corner{width:32px;height:32px}}
-#end{background:radial-gradient(ellipse at 50% 120%,#ff9ac8,#7a3a9a 55%,#2a0f45);flex-direction:column;color:#fff;text-align:center}
-#end h1{font-family:"Dancing Script",cursive;font-size:clamp(36px,7vw,62px);color:#fff0a8;margin:6px 0;text-shadow:0 3px 14px rgba(0,0,0,.6)}
-#end p{font-size:19px;margin:6px 0}
-
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(ellipse at 50% 110%,#3a4f96,var(--sky2) 40%,var(--sky) 80%);background-attachment:fixed;color:#fff;font-family:Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh;min-height:100dvh}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div id="app">
- <div id="top">
-  <div class="ttl" id="ttl">A Diótörő varázsa</div>
-  <div class="chip" id="time">⏱ 00:00</div>
-  <button class="chip" id="hintBtn">💡 Tipp</button>
-  <button class="chip" id="musBtn" aria-label="Zene be/ki">🎵</button>
-  <button class="chip" id="mute" aria-label="Hang">🔊</button>
-  <button class="chip" id="fsBtn" aria-label="Teljes képernyő">⛶</button>
- </div>
- <div id="stage">
-  <svg id="room" viewBox="0 0 1200 640" preserveAspectRatio="xMidYMid meet"></svg>
-  <div id="toast"></div>
-  <div id="selbar"><span id="selTxt"></span><button id="selLook">Megnézem</button><button id="selOff">✕</button></div>
- </div>
- <div id="inv"></div>
+<style>
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+#snow i{position:absolute;top:-10px;border-radius:50%;background:#fff;opacity:.8;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(var(--dx),110vh)}}
+.wrap{position:relative;z-index:1;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px 32px}
+h1{font-family:"Dancing Script",cursive;font-size:clamp(32px,8vw,48px);line-height:1.05;margin:0 0 6px;text-align:center;color:#fff3c4;text-shadow:0 3px 14px rgba(0,0,0,.5);text-wrap:balance}
+.sub{margin:0 0 26px;color:#cfd8ff;font-size:16px;text-align:center}
+</style>
+<div id="snow"></div>
+<div class="wrap">
+ <h1 id="ttl">Levél érkezett az Északi-sarkról!</h1>
+ <p class="sub" id="sub">Koppintsatok a borítékra, és nyissátok ki!</p>
+
+<style>
+.env{position:relative;width:min(340px,86vw);aspect-ratio:3/2;cursor:pointer;perspective:900px;border:none;padding:0;background:none;animation:bob 3s ease-in-out infinite;-webkit-tap-highlight-color:transparent}
+.env:focus-visible{outline:3px solid #fff3c4;outline-offset:8px;border-radius:10px}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-1deg)}}
+.back{position:absolute;inset:0;background:var(--red2);border-radius:10px;box-shadow:0 22px 40px rgba(0,0,0,.5)}
+.peek{position:absolute;left:7%;right:7%;top:8%;height:80%;background:var(--paper);border-radius:4px;transition:transform .7s cubic-bezier(.3,1.4,.5,1) .45s}
+.peek::before{content:"";position:absolute;left:12%;right:12%;top:18%;height:40%;background:repeating-linear-gradient(transparent 0 11px,#e9dcc4 11px 12px)}
+.front{position:absolute;inset:0;border-radius:10px;overflow:hidden;pointer-events:none}
+.front::before,.front::after{content:"";position:absolute;bottom:0;width:60%;height:100%;background:var(--red)}
+.front::before{left:0;clip-path:polygon(0 0,100% 56%,100% 100%,0 100%)}
+.front::after{right:0;background:#d43248;clip-path:polygon(100% 0,0 56%,0 100%,100% 100%)}
+.flap{position:absolute;left:0;right:0;top:0;height:60%;transform-origin:50% 0;transition:transform .6s ease-in;z-index:3}
+.flap::before{content:"";position:absolute;inset:0;background:#b51f35;clip-path:polygon(0 0,100% 0,50% 100%);filter:drop-shadow(0 3px 2px rgba(0,0,0,.3))}
+.seal{position:absolute;left:50%;top:60%;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe48a,var(--gold) 55%,#a8780c);box-shadow:0 3px 6px rgba(0,0,0,.4),inset 0 0 0 4px rgba(168,120,12,.5);display:flex;align-items:center;justify-content:center;font-family:"Dancing Script",cursive;font-size:36px;color:#7a5208;z-index:4;transition:opacity .3s}
+.stamp{position:absolute;right:6%;bottom:9%;z-index:2;font-family:Caveat,cursive;font-size:19px;color:#ffe0e6;transform:rotate(-6deg);opacity:.9}
+.env.open{animation:none}
+.env.open .seal{opacity:0}
+.env.open .flap{transform:rotateX(180deg);z-index:0}
+.env.open .peek{transform:translateY(-55%)}
+</style>
+ <button class="env" id="env" aria-label="Boríték kinyitása">
+  <div class="back"></div>
+  <div class="peek"></div>
+  <div class="front"></div>
+  <div class="flap"></div>
+  <div class="seal">M</div>
+  <div class="stamp">Lucának és Larának</div>
+ </button>
 </div>
-<div id="rot">📱 Fordítsd el a telefont, fekve kényelmesebb! <button class="btn ghost" style="min-height:36px;padding:4px 14px;font-size:15px" onclick="this.parentNode.remove()">OK</button></div>
 
-<div class="ov on" id="intro"><div class="card">
- <svg id="introsvg" viewBox="0 0 560 170" style="width:min(380px,90%);display:block;margin:0 auto"></svg>
- <h2 id="introH">A Diótörő varázsa</h2>
- <p>Karácsony este van. Drosselmeyer keresztapa, a híres órásmester és bűvész, idén nem adja csak úgy a kezedbe az ajándékodat: <b>elrejtette a szalonjában, és rejtvényeket hagyott hozzá.</b> Az ajándék a kis szobában vár, aminek az ajtaját varázszár őrzi – és az csak hét aranybetűvel nyílik.</p>
- <p>Nézz körül! Koppints a tárgyakra, hogy közelebbről megvizsgáld őket. Amit találsz, az alsó sávba kerül: <b>koppints egy tárgyra, hogy kiválaszd, aztán arra, amin használni szeretnéd.</b></p>
- <p class="small">Ha elakadsz, a 💡 Tipp gomb segít. Az időt méri a játék – vajon mennyi idő alatt találod meg az ajándékot?</p>
- <div class="namebox"><label for="nameIn">Hogy hívnak? A neved kerül az oklevélre, ha megtalálod az ajándékot!</label><input id="nameIn" type="text" maxlength="20" autocomplete="off" autocapitalize="words" enterkeyhint="go" placeholder="Írd be a neved"></div>
- <div id="introBtns"></div>
-</div></div>
-
-<div class="ov" id="panel"><div class="card"><button class="x" id="px" aria-label="Bezárás">✕</button><h2 id="pt"></h2><div id="pb"></div></div></div>
-
-<div class="ov" id="hint"><div class="card" style="max-width:520px"><button class="x" onclick="document.getElementById('hint').classList.remove('on')" aria-label="Bezárás">✕</button><h2>💡 Tipp</h2><div id="hintTxt"></div><div id="hintBtns"></div></div></div>
-
-<div class="ov" id="end">
- <h1 id="endH"></h1>
- <p class="endtop" id="endP"></p>
- <div class="cert" id="cert"></div>
- <p class="small" style="color:#ffe4f2;margin:12px 0 4px">Készíts képernyőképet az oklevélről, hogy megmaradjon! · Boldog karácsonyt! 🎄</p>
- <div><button class="btn" id="again">Újra játszom</button></div>
+<style>
+#letter{position:fixed;inset:0;z-index:5;display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:28px 14px 40px;background:rgba(8,14,40,.55);opacity:0;pointer-events:none;transition:opacity .5s}
+#letter.on{opacity:1;pointer-events:auto}
+.paper{position:relative;width:min(560px,100%);margin:auto 0;background:var(--paper);background-image:repeating-linear-gradient(transparent 0 35px,#eddcc0 35px 36px);background-position:0 18px;color:var(--ink);border-radius:6px;padding:30px clamp(20px,6vw,40px) 30px;box-shadow:0 30px 60px rgba(0,0,0,.55);transform:translateY(60px) scale(.92);transition:transform .7s cubic-bezier(.3,1.3,.5,1)}
+#letter.on .paper{transform:none}
+.paper::before{content:"";position:absolute;inset:8px;border:2px solid #e3c47a;border-radius:4px;pointer-events:none}
+.hello{font-family:"Dancing Script",cursive;font-size:clamp(30px,7vw,38px);color:var(--red);margin:0 0 6px;line-height:1.2}
+.txt p{font-family:Caveat,cursive;font-size:clamp(23px,5.4vw,26px);line-height:36px;margin:0 0 12px}
+.sign{text-align:right;font-family:Caveat,cursive;font-size:26px;line-height:1.25;margin:16px 0 8px}
+.sign b{display:block;font-family:"Dancing Script",cursive;font-size:36px;color:var(--red)}
+.go{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;margin:22px 0 4px;padding:14px 20px;border-radius:999px;background:linear-gradient(#e0405c,var(--red));color:#fff;font:800 19px Nunito,sans-serif;text-decoration:none;box-shadow:0 5px 0 var(--red2),0 10px 24px rgba(200,36,60,.35)}
+.go:active{transform:translateY(3px);box-shadow:0 2px 0 var(--red2)}
+.go:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+.tip{font-size:14px;color:#7a6a5a;text-align:center;margin:10px 0 0;font-family:Nunito,sans-serif}
+.close{position:absolute;top:14px;right:14px;width:44px;height:44px;border:none;border-radius:50%;background:#f6e6cc;color:#7a5a40;font-size:20px;cursor:pointer}
+</style>
+<div id="letter" role="dialog" aria-modal="true" aria-labelledby="hello">
+ <div class="paper">
+  <button class="close" id="close" aria-label="Levél bezárása">✕</button>
+  <p class="hello" id="hello">Kedves Luca és Lara!</p>
+  <div class="txt">
+   <p>Egész évben figyeltelek titeket az Északi-sarkról, és azt kell mondjam: nagyon-nagyon jók voltatok! Ezért idén valami különlegeset hoztam nektek.</p>
+   <p>A meglepetés most nem a csizmában lapul… hanem egy titokzatos szalonban, ahol Drosselmeyer keresztapa rejtvényeket hagyott, és hét aranybetű vár arra, hogy megtaláljátok.</p>
+   <p>Ez egy igazi szabadulószoba – csak az juthat ki belőle, aki elég ügyes és kitartó!</p>
+   <p>Fordítsátok fekvő helyzetbe a telefont, és dolgozzatok össze – ketten okosabbak vagytok! Ha elakadtok, ott a tipp gomb.</p>
+  </div>
+  <div class="sign">Sok sikert, és boldog Mikulást!<br>Szeretettel:<b>a Mikulás</b></div>
+  <a class="go" href="https://claude.ai/artifact/7ZLR66Uazm9hUYADDjrF6U" target="_blank" rel="noopener">Belépünk a szabadulószobába 🔑</a>
+  <p class="tip">A végén oklevelet is kaptok – vajon mennyi idő alatt sikerül?</p>
+ </div>
 </div>
 
-<div id="fly"></div>
 <script>
 {
-const PRE=(new URLSearchParams(location.search).get('nev')||'').slice(0,20);
 const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const nm=()=>(S&&S.name)||'Játékos';
-
-
-/* ---------- hang ---------- */
-let ac=null,muted=false;
-function audio(){try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();}catch(e){}}
-document.addEventListener('pointerdown',()=>{if(ac)audio();},true);
-function tone(f,d=.18,type='sine',when=0,vol=.15){if(muted||!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;const t=ac.currentTime+when;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d+.05);}catch(e){}}
-const sfx={
- ok:()=>{[784,988,1319].forEach((f,i)=>tone(f,.25,'triangle',i*.09));},
- no:()=>{tone(220,.18,'square',0,.06);tone(180,.22,'square',.1,.05);},
- click:()=>tone(600,.05,'square',0,.04),
- sizzle:()=>{for(let i=0;i<10;i++)tone(1400-i*110,.09,'sawtooth',i*.04,.025);},
- item:()=>{tone(1047,.2,'sine');tone(1568,.35,'sine',.08,.1);},
- win:()=>{[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,.3,'triangle',i*.14));}
-};
-$('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'🔇':'🔊';};
-/* ---------- teljes képernyő ---------- */
-const DE=document.documentElement;
-const fsOK=!!(DE.requestFullscreen||DE.webkitRequestFullscreen)&&(document.fullscreenEnabled!==false||document.webkitFullscreenEnabled);
-const isFS=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
-function goFS(){if(!fsOK||isFS())return;try{const p=(DE.requestFullscreen||DE.webkitRequestFullscreen).call(DE,{navigationUI:'hide'});if(p&&p.then)p.then(()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{});}catch(e){}}).catch(()=>{});}catch(e){}}
-function exitFS(){try{(document.exitFullscreen||document.webkitExitFullscreen).call(document);}catch(e){}}
-if(!fsOK||(window.navigator.standalone))$('fsBtn').style.display='none';
-$('fsBtn').onclick=()=>{isFS()?exitFS():goFS();};
-['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{$('fsBtn').textContent=isFS()?'🗗':'⛶';}));
-
-/* ---------- háttérzene: zene.mp3 (zenedobozos Diótörő), tartaléknak Csendes éj szintetizálva ---------- */
-const SONG=[[67,3],[69,1],[67,2],[64,6],[67,3],[69,1],[67,2],[64,6],[74,4],[74,2],[71,6],[72,4],[72,2],[67,6],[69,4],[69,2],[72,3],[71,1],[69,2],[67,3],[69,1],[67,2],[64,6],[69,4],[69,2],[72,3],[71,1],[69,2],[67,3],[69,1],[67,2],[64,6],[74,4],[74,2],[77,3],[74,1],[71,2],[72,6],[76,6],[72,3],[67,1],[64,2],[67,3],[65,1],[62,2],[60,12]];
-const BASS=[48,48,48,48,43,43,48,48,41,41,48,48,41,41,48,48,43,43,48,48,48,43,48,48];
-const EV=(()=>{const e=[];let t=0;SONG.forEach(([m,d])=>{e.push([t,m+12,.9,d]);t+=d;});BASS.forEach((r,b)=>{const fifth=r+7;e.push([b*6,r+12,.45,3]);if(b<23)e.push([b*6+3,fifth+12,.3,3]);});return e.sort((a,b)=>a[0]-b[0]);})();
-const EIGHTH=.36,LOOP=(144+6)*EIGHTH;
-const MUS={on:true,want:false,duck:false,g:null,src:null,tm:null,start:0,i:0};
-try{if(localStorage.getItem('dio_zene')==='0')MUS.on=false;}catch(e){}
-function mbox(t,midi,vol,d){try{const f=440*Math.pow(2,(midi-69)/12);[[1,1,1.4+d*.12],[2,.28,.5],[4.01,.09,.25]].forEach(([k,a,len])=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f*k;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*a,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g);g.connect(MUS.g);o.start(t);o.stop(t+len+.05);});}catch(e){}}
-function musTick(){if(!ac||!MUS.on)return;const now=ac.currentTime;while(true){if(MUS.i>=EV.length){MUS.i=0;MUS.start+=LOOP;}const ev=EV[MUS.i],t=MUS.start+ev[0]*EIGHTH;if(t>now+.8)break;if(t>now-.05)mbox(t,ev[1],ev[2],ev[3]*EIGHTH);MUS.i++;}}
-function musLevel(){if(!MUS.g)return;const v=MUS.on&&!MUS.duck?(MUS.src?.55:.07):0;try{MUS.g.gain.cancelScheduledValues(ac.currentTime);MUS.g.gain.setTargetAtTime(v,ac.currentTime,.25);}catch(e){}}
-let musBuf=null,musState='';
-const musBytes=fetch('zene.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();});musBytes.catch(()=>{});
-function musLoad(){if(musState)return;musState='loading';musBytes.then(ab=>new Promise((res,rej)=>ac.decodeAudioData(ab,res,rej))).then(b=>{musBuf=b;musState='ok';if(MUS.on&&MUS.want)musStart();}).catch(()=>{musState='fail';if(MUS.on&&MUS.want)musStart();});}
-function musStart(){MUS.want=true;if(!MUS.on)return;audio();if(!ac)return;if(!MUS.g){MUS.g=ac.createGain();MUS.g.gain.value=0;MUS.g.connect(ac.destination);}
- if(musState===''||musState==='loading'){musLoad();return;}
- if(musBuf){if(!MUS.src){try{const sNode=ac.createBufferSource();sNode.buffer=musBuf;sNode.loop=true;sNode.connect(MUS.g);sNode.start();MUS.src=sNode;}catch(e){}}}
- else if(!MUS.tm){MUS.start=ac.currentTime+.3;MUS.i=0;MUS.tm=setInterval(musTick,150);musTick();}
- musLevel();}
-function musStop(){clearInterval(MUS.tm);MUS.tm=null;if(MUS.src){const n=MUS.src;MUS.src=null;try{MUS.g.gain.setTargetAtTime(0,ac.currentTime,.2);setTimeout(()=>{try{n.stop();}catch(e){}},700);}catch(e){}}musLevel();}
-function duck(on){MUS.duck=on;musLevel();}
-function musBtn(){$('musBtn').classList.toggle('off',!MUS.on);}
-$('musBtn').onclick=()=>{MUS.on=!MUS.on;try{localStorage.setItem('dio_zene',MUS.on?'1':'0');}catch(e){}musBtn();if(MUS.on)musStart();else musStop();};
-musBtn();
-
-/* ---------- állapot ---------- */
-const WORD=['D','I','Ó','T','Ö','R','Ő'];
-const fresh=()=>({name:'',started:false,el:0,hints:0,items:[],used:[],letters:[],zene:false,fiok:false,fa:['','','',''],faOk:false,doboz:false,tukor:false,konyv:false,szef:false,uvAblak:false,ora:{h:10,m:10},oraOk:false,kand:false,done:false,hl:{}});
-let S=fresh();
-try{const s=JSON.parse(localStorage.getItem('luca_dio_v1'));if(s&&s.items)S=Object.assign(fresh(),s);}catch(e){}
-function save(){try{localStorage.setItem('luca_dio_v1',JSON.stringify(S));}catch(e){}}
-const has=i=>S.items.includes(i)&&!S.used.includes(i);
-function give(i){if(!S.items.includes(i)){S.items.push(i);sfx.item();celebrate('<div class="itm">'+ITEMS[i].svg+'</div>');}save();renderInv();}
-let newL=null;
-function letter(l){if(!S.letters.includes(l)){S.letters.push(l);newL=l;setTimeout(()=>{if(newL===l){newL=null;renderInv();}},4200);setTimeout(sfx.ok,150);celebrate('<div class="tile big">'+l+'</div>');}save();renderInv();}
-const flyQ=[];let flyBusy=false;
-function celebrate(h){flyQ.push(h);if(!flyBusy)nextFly();}
-function nextFly(){const h=flyQ.shift();const f=$('fly');if(!h){flyBusy=false;return;}flyBusy=true;let sp='';for(let i=0;i<14;i++){const a=i/14*Math.PI*2,d=80+(i%3)*30;sp+=`<i class="spark" style="--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d}px;animation-delay:.25s;background:${['#ffd84a','#ff9ac8','#fff','#c9a2ff'][i%4]}"></i>`;}f.innerHTML=h+sp;f.classList.remove('on');void f.offsetWidth;f.classList.add('on');setTimeout(()=>{f.classList.remove('on');nextFly();},1150);}
-function useUp(i){if(!S.used.includes(i))S.used.push(i);if(sel===i)setSel(null);save();renderInv();}
-
-/* ---------- idő ---------- */
-let tick=null,last=Date.now();
-function fmt(s){s=Math.floor(s);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
-function startTimer(){last=Date.now();clearInterval(tick);$('time').textContent='⏱ '+fmt(S.el);tick=setInterval(()=>{const n=Date.now();if(S.done||document.hidden){last=n;return;}S.el+=(n-last)/1000;last=n;$('time').textContent='⏱ '+fmt(S.el);if(Math.floor(S.el)%5===0)save();},500);}
-
-/* ---------- üzenet ---------- */
-let toastT=null;
-function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),3200);}
-
-/* ---------- tárgyak ---------- */
-const ITEMS={
- hogolyo:{n:'hógolyó',svg:'<svg viewBox="0 0 40 40"><circle cx="20" cy="21" r="14" fill="#f4faff" stroke="#b8d4ee" stroke-width="2"/><circle cx="15" cy="16" r="4" fill="#fff"/><path d="M24 24 l4 3 M12 26 l3 -1 M26 15 l2 -3" stroke="#c8def2" stroke-width="1.6" stroke-linecap="round"/></svg>'},
- kartya:{n:'díszkártya',svg:'<svg viewBox="0 0 40 40"><rect x="6" y="5" width="28" height="30" rx="3" fill="#fff6dc" stroke="#c8243c" stroke-width="2"/><polygon points="20,9 27,22 13,22" fill="#2f8a4a"/><circle cx="17" cy="17" r="1.6" fill="#ff4a5e"/><circle cx="22" cy="19" r="1.6" fill="#ffc83a"/><path d="M11 27h18M11 31h12" stroke="#8a7a5a" stroke-width="1.6"/></svg>'},
- kulcs:{n:'rézkulcs',svg:'<svg viewBox="0 0 40 40"><circle cx="12" cy="20" r="8" fill="none" stroke="#d99a2b" stroke-width="4"/><path d="M19 20h17M30 20v6M35 20v5" stroke="#d99a2b" stroke-width="4" stroke-linecap="round"/></svg>'},
- level:{n:'furcsa levél',svg:'<svg viewBox="0 0 40 40"><rect x="5" y="8" width="30" height="24" rx="2" fill="#fff6dc" stroke="#b89a60" stroke-width="2"/><path d="M10 15h20M10 20h16M10 25h18" stroke="#5a4aa0" stroke-width="2"/><circle cx="30" cy="28" r="4" fill="#c8243c"/></svg>'},
- lampa:{n:'varázspálca',svg:'<svg viewBox="0 0 40 40"><path d="M6 36 L24 16" stroke="#f3e6ff" stroke-width="4" stroke-linecap="round"/><path d="M6 36 L24 16" stroke="#c99aff" stroke-width="1.5" stroke-linecap="round"/><polygon points="28,4 30.5,10 37,10.5 32,14.5 33.5,21 28,17.5 22.5,21 24,14.5 19,10.5 25.5,10" fill="#ffd84a"/><circle cx="34" cy="26" r="1.6" fill="#e8c8ff"/><circle cx="14" cy="12" r="1.3" fill="#e8c8ff"/></svg>'},
- kotta:{n:'kotta',svg:'<svg viewBox="0 0 40 40"><rect x="4" y="7" width="32" height="26" rx="2" fill="#fff6dc" stroke="#b89a60" stroke-width="1.5"/><path d="M7 14h26M7 18h26M7 22h26M7 26h26" stroke="#9a8a6a" stroke-width="1"/><circle cx="12" cy="22" r="2.4" fill="#ff8ac0"/><circle cx="19" cy="16" r="2.4" fill="#8ac8ff"/><circle cx="26" cy="20" r="2.4" fill="#ffd84a"/><circle cx="32" cy="14" r="2.4" fill="#b08aff"/></svg>'}
-};
-const LEVEL_CODE='PDVRGLN SROF, KDUPDGLN SLURV NRQBY';
-const LEVEL_KEY='Eltolt ábécé! Minden betűt annyival tolj vissza az ábécében, ahány díszkatona vigyáz a szobára.';
-let sel=null;
-function setSel(i){sel=i;document.body.classList.toggle('sel',!!i);const b=$('selbar');if(i){$('selTxt').textContent='✋ '+ITEMS[i].n+' – koppints, hol használnád';b.style.display='flex';}else b.style.display='none';renderInv();}
-$('selOff').onclick=()=>setSel(null);
-$('selLook').onclick=()=>{const i=sel;setSel(null);inspect(i);};
-function renderInv(){
- const v=$('inv');let h='';
- ['kartya','kulcs','level','lampa','kotta','hogolyo'].forEach(k=>{const own=has(k);h+=`<div class="slot${own?' has':''}${sel===k?' on':''}" data-i="${own?k:''}" ${own?'role="button" aria-label="'+ITEMS[k].n+'"':''}>${own?ITEMS[k].svg:''}</div>`;});
- h+='<div class="sep"></div>';
- WORD.forEach(l=>{h+=S.letters.includes(l)?`<div class="tile${l===newL?' new':''}">${l}</div>`:'<div class="tile empty">?</div>';});
- v.innerHTML=h;
- v.querySelectorAll('.slot').forEach(el=>{const k=el.dataset.i;if(!k)return;el.onclick=()=>{audio();sfx.click();if(sel===k)setSel(null);else setSel(k);};});
-}
-const CARD='<div class="paper">A fa díszeinek rendje, <b>fentről lefelé</b>:<br>1. Az arany dísz van a legalján.<br>2. A kék dísz nincs a csúcson.<br>3. A zöld közvetlenül a kék fölött van.<br>4. A piros nem érinti az aranyat.</div>';
-function inspect(k){
- if(k==='kartya')panel('Díszkártya',CARD);
- if(k==='kulcs')panel('Rézkulcs','<p>Kicsi, fényes rézkulcs, egy apró piros masni van rajta. Vajon mit nyit?</p><div style="width:120px;margin:0 auto">'+ITEMS.kulcs.svg+'</div>');
- if(k==='level')panel('Furcsa levél',`<div class="paper mirror">${esc(LEVEL_KEY)}<br><b style="letter-spacing:2px">${esc(LEVEL_CODE)}</b></div><p class="small">Valami nem stimmel ezzel az írással... mintha fordítva írták volna.</p>`);
- if(k==='lampa')panel('Varázspálca','<p>A Cukortündér varázspálcája. A csillaga lilán ragyog – amit megvilágít, azon előbújik a láthatatlan írás!</p><div style="width:120px;margin:0 auto">'+ITEMS.lampa.svg+'</div>');
- if(k==='kotta')panel('Kotta',KOTTA()+'<p class="small">Egy zenedobozhoz írt dallam lehet...</p>');
-}
-
-/* ---------- panel ---------- */
-let onClose=null;
-function panel(title,html,after,close){$('pt').textContent=title;$('pb').innerHTML=html;$('panel').classList.add('on');onClose=close||null;if(after)after($('pb'));}
-function closePanel(){$('panel').classList.remove('on');duck(false);const f=onClose;onClose=null;if(f)f();room();}
-$('px').onclick=closePanel;
-$('panel').addEventListener('click',e=>{if(e.target.id==='panel')closePanel();});
-
-/* ---------- rajz-elemek ---------- */
-const COL={piros:'#e8243c',zöld:'#3fc47a',kék:'#4a9af0',arany:'#f2c230',barna:'#b98a60',sárga:'#f5d76a',lila:'#b07de8'};
-const SYM=`<symbol id="sTree" viewBox="0 0 40 40"><ellipse cx="20" cy="21" rx="15" ry="16" fill="#b9874a"/><path d="M20 6 Q15 20 20 36 M12 12 q-3 9 0 18 M28 12 q3 9 0 18" stroke="#8a5a2a" stroke-width="2" fill="none"/><ellipse cx="14" cy="15" rx="4" ry="2.5" fill="#d9a865" opacity=".7"/></symbol>
-<symbol id="sGold" viewBox="0 0 40 40"><polygon points="20,3 25,15 38,15.5 28,24 31.5,37 20,29.5 8.5,37 12,24 2,15.5 15,15" fill="#ffd84a" stroke="#ffd84a" stroke-width="2" stroke-linejoin="round"/></symbol>
-<symbol id="sStar" viewBox="0 0 40 40"><path d="M3 20 l6 -6 v12z M37 20 l-6 -6 v12z" fill="#ff8ac0"/><circle cx="20" cy="20" r="11" fill="#ff6aa8"/><path d="M12 14 l16 12 M10 20 l18 0 M12 26 l16 -12" stroke="#fff" stroke-width="2.4" opacity=".85"/></symbol>
-<symbol id="sBell" viewBox="0 0 40 40"><circle cx="11" cy="12" r="7" fill="#b8bcc8"/><circle cx="29" cy="12" r="7" fill="#b8bcc8"/><circle cx="11" cy="12" r="3.5" fill="#f0b4c4"/><circle cx="29" cy="12" r="3.5" fill="#f0b4c4"/><ellipse cx="20" cy="24" rx="13" ry="12" fill="#c9ccd6"/><circle cx="15" cy="22" r="1.8" fill="#222"/><circle cx="25" cy="22" r="1.8" fill="#222"/><circle cx="20" cy="29" r="2.4" fill="#ff7a9a"/><path d="M8 28 l-6 -1 M8 31 l-6 2 M32 28 l6 -1 M32 31 l6 2" stroke="#888" stroke-width="1"/><path d="M12 6 l3 -5 3 4 2 -5 2 5 3 -4 3 5z" fill="#f2c230"/></symbol>`;
-function deer(x,y,k,btn,nose){
- let s=`<g transform="translate(${x} ${y}) scale(${k})">`;
- s+=`<path d="M-36 66 Q-36 26 0 22 Q36 26 36 66Z" fill="#c8243c"/><path d="M-6 24 L6 24 L4 66 L-4 66Z" fill="#a81c32"/>`;
- s+=`<ellipse cx="-27" cy="29" rx="11" ry="6" fill="#f2c230"/><ellipse cx="27" cy="29" rx="11" ry="6" fill="#f2c230"/>`;
- const sp=btn>1?Math.min(6,34/(btn-1)):0;for(let i=0;i<btn;i++)s+=`<circle cx="0" cy="${30+i*sp}" r="2.3" fill="#ffd84a" stroke="#a8780c" stroke-width=".8"/>`;
- s+=`<rect x="-9" y="10" width="18" height="14" fill="#f6d2b0"/><circle cx="0" cy="0" r="17" fill="#f6d2b0"/>`;
- s+=`<circle cx="-11" cy="3" r="4.5" fill="rgba(240,110,130,.45)"/><circle cx="11" cy="3" r="4.5" fill="rgba(240,110,130,.45)"/>`;
- s+=`<ellipse cx="-6" cy="-3" rx="2.8" ry="3.4" fill="#2b1a12"/><ellipse cx="6" cy="-3" rx="2.8" ry="3.4" fill="#2b1a12"/><circle cx="-5" cy="-4.4" r="1.2" fill="#fff"/><circle cx="7" cy="-4.4" r="1.2" fill="#fff"/><circle cx="-6.8" cy="-1.8" r=".5" fill="#fff"/><circle cx="5.2" cy="-1.8" r=".5" fill="#fff"/>`;
- s+=`<path d="M-9.5 -8.5 q3.2 -2.6 6.4 -.6 M9.5 -8.5 q-3.2 -2.6 -6.4 -.6" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="0" cy="2" r="2.6" fill="#eaa48a"/>`;
- s+=`<path d="M-14 12 Q-12 26 0 28 Q12 26 14 12 L9 18 L0 20 L-9 18Z" fill="#fff"/><path d="M-5.5 11.5 Q0 17.5 5.5 11.5 Q0 13.6 -5.5 11.5Z" fill="#c8506a"/><path d="M-12 6 Q-6 3 0 6.5 Q6 3 12 6 Q6 9.5 0 8 Q-6 9.5 -12 6Z" fill="#fff"/>`;
- s+=`<rect x="-16" y="-46" width="32" height="32" rx="3" fill="#1e2a4a"/><rect x="-16" y="-22" width="32" height="5" fill="#f2c230"/><rect x="-18" y="-15" width="36" height="5" rx="2" fill="#111a30"/><circle cx="0" cy="-34" r="5" fill="#f2c230"/><path d="M0 -46 q-6 -14 4 -20 q-2 10 4 16z" fill="#e8243c"/>`;
- return s+'</g>';
-}
-/* krétatábla: dió=4, cukorka=3, egér=5; kód: egér, két dió, cukorka = 583 */
-const BOARD_ROWS=[[[['sTree',1],['sTree',1],['sTree',1]],12],[[['sTree',1],['sStar',2]],10],[[['sStar',1],['sBell',2]],13]];
-function BOARD(x0,y0,k,ink){
- const sz=56*k,gap=14*k,fs=40*k;let g='';
- const icon=(id,n,x,y)=>n===1?`<use href="#${id}" x="${x}" y="${y}" width="${sz}" height="${sz}"/>`:`<use href="#${id}" x="${x}" y="${y+sz*.08}" width="${sz*.78}" height="${sz*.78}"/><use href="#${id}" x="${x+sz*.36}" y="${y-sz*.06}" width="${sz*.78}" height="${sz*.78}"/>`;
- const iw=n=>n===1?sz:sz*1.14;
- BOARD_ROWS.forEach(([items,res],r)=>{let x=x0;const y=y0+r*(sz+gap*1.6);items.forEach(([id,n],i)=>{if(i){g+=`<text x="${x+gap*.2}" y="${y+sz*.72}" fill="${ink}" font-size="${fs}" font-family="Caveat">+</text>`;x+=fs*.62;}g+=icon(id,n,x,y);x+=iw(n)+gap*.4;});g+=`<text x="${x+gap*.2}" y="${y+sz*.74}" fill="${ink}" font-size="${fs}" font-family="Caveat">= ${res}</text>`;});
- const y=y0+3*(sz+gap*1.6)+gap*.4;let x=x0;
- g+=`<text x="${x}" y="${y+sz*.72}" fill="#ffd84a" font-size="${fs}" font-family="Caveat">A széf kódja:</text>`;x+=fs*5.4;
- [['sBell',1],['sTree',2],['sStar',1]].forEach(([id,n])=>{g+=icon(id,n,x,y);x+=iw(n)+gap;});
- return g;
-}
-const DEERS=[{n:'Hugó',stars:2,bells:7},{n:'Ferdinánd',stars:3,bells:2},{n:'Kristóf',stars:1,bells:4}];
-
-/* ---------- szoba ---------- */
-const SOCKS=['#ff5a8f','#3fbf8a','#e8243c','#5aa8f0'];
-function sock(i,sc){
- const c=SOCKS[i],shape='M0 0 h22 v36 q0 10 -8 12 l-16 6 q-12 2 -12 -8 q0 -6 8 -8 l6 -2z',id='sk'+sc+i;
- let g=`<clipPath id="${id}"><path d="${shape}"/></clipPath><path d="${shape}" fill="${c}"/><g clip-path="url(#${id})">`;
- if(i===0)for(let y=10;y<60;y+=8)g+=`<rect x="-14" y="${y}" width="40" height="3.5" fill="#fff" opacity=".9"/>`;
- if(i===1)[[6,13],[15,21],[5,29],[14,37],[-3,47],[6,44]].forEach(([x,y])=>g+=`<path d="M${x} ${y-2.6} v5.2 M${x-2.3} ${y-1.3} l4.6 2.6 M${x-2.3} ${y+1.3} l4.6 -2.6" stroke="#fff" stroke-width="1.1" stroke-linecap="round"/>`);
- if(i===2)[[11,15],[5,28],[16,32],[-2,46]].forEach(([x,y])=>g+=`<path d="M${x} ${y+3} l-3.4 -3.4 a2 2 0 0 1 3.4 -2.4 a2 2 0 0 1 3.4 2.4z" fill="#fff"/>`);
- if(i===3)[[7,14],[16,24],[6,33],[14,41],[-4,49]].forEach(([x,y])=>g+=`<polygon points="${x},${y-3} ${x+.9},${y-.9} ${x+3},${y-.7} ${x+1.4},${y+.8} ${x+1.9},${y+3} ${x},${y+1.8} ${x-1.9},${y+3} ${x-1.4},${y+.8} ${x-3},${y-.7} ${x-.9},${y-.9}" fill="#ffd84a"/>`);
- g+=`<circle cx="22" cy="47" r="7.5" fill="${i===2?'#3fbf8a':'#ffd84a'}"/><circle cx="-13" cy="51" r="7.5" fill="${i===2?'#3fbf8a':'#ffd84a'}"/></g><path d="${shape}" fill="none" stroke="rgba(0,0,0,.15)" stroke-width="1"/>`;
- g+=`<rect x="-3" y="-3" width="28" height="10" rx="4" fill="#fff"/>`;for(let k=0;k<6;k++)g+=`<circle cx="${-1+k*4.8}" cy="7" r="2.4" fill="#fff"/>`;
- g+=`<circle cx="25" cy="1" r="3.6" fill="${i%2?'#ffd84a':'#fff'}" stroke="rgba(0,0,0,.12)" stroke-width=".6"/><path d="M11 -3 v-4" stroke="#c9962a" stroke-width="1.4"/>`;
- return g;
-}
-function balerina(v){
- const dr=['#dff1ff','#ffe3f0','#ece3ff'][v%3];
- let g=`<ellipse cx="0" cy="1" rx="14" ry="3" fill="rgba(150,180,225,.45)"/>`;
- g+=`<path d="M-1 -24 L-1.5 -1" stroke="#f6d2b0" stroke-width="3.2" stroke-linecap="round"/><path d="M1 -24 Q9 -17 15 -21" stroke="#f6d2b0" stroke-width="3.2" stroke-linecap="round" fill="none"/>`;
- g+=`<ellipse cx="-1.5" cy="-1" rx="2.1" ry="1.5" fill="#ff9ac8"/><ellipse cx="15.6" cy="-21.4" rx="2" ry="1.4" fill="#ff9ac8" transform="rotate(-20 15.6 -21.4)"/>`;
- g+=`<path d="M-16 -25 Q-12 -20.5 -8 -23.6 Q-4 -19.8 0 -23.2 Q4 -19.8 8 -23.6 Q12 -20.5 16 -25 Q9 -30.5 0 -30.5 Q-9 -30.5 -16 -25z" fill="${dr}"/><path d="M-12 -27 Q-6 -23.8 0 -26.3 Q6 -23.8 12 -27 Q6 -31.5 0 -31.5 Q-6 -31.5 -12 -27z" fill="#fff"/>`;
- [[-10,-25.5],[-4,-24],[4,-24.4],[10,-25.6],[0,-28.6]].forEach(([x,y])=>g+=`<circle cx="${x}" cy="${y}" r=".75" fill="#9fd4ff"/>`);
- g+=`<path d="M-3.6 -29 L3.6 -29 L3 -38 Q0 -39.6 -3 -38z" fill="${dr}" stroke="#bcd8f0" stroke-width=".6"/><path d="M-3 -33 h6" stroke="#ff9ac8" stroke-width="1"/>`;
- g+=`<path d="M-3 -37 Q-11.5 -44 -2.5 -51.5 M3 -37 Q11.5 -44 2.5 -51.5" stroke="#f6d2b0" stroke-width="2" fill="none" stroke-linecap="round"/>`;
- g+=`<rect x="-1" y="-40.5" width="2" height="3" fill="#f6d2b0"/><circle cx="0" cy="-43.4" r="4.3" fill="#f6d2b0"/>`;
- g+=`<path d="M-4.3 -43.8 Q-4.2 -48.4 0 -48.4 Q4.2 -48.4 4.3 -43.8 Q2 -46.4 0 -45.8 Q-2 -46.4 -4.3 -43.8z" fill="#8a5530"/><circle cx="0" cy="-49" r="2.1" fill="#8a5530"/>`;
- g+=`<path d="M-2.3 -43.4 q.8 .8 1.6 0 M.7 -43.4 q.8 .8 1.6 0" stroke="#5a3a20" stroke-width=".55" fill="none"/><circle cx="-2.4" cy="-41.6" r=".9" fill="#ffb0c0"/><circle cx="2.4" cy="-41.6" r=".9" fill="#ffb0c0"/>`;
- g+=`<path d="M0 -51.4 v-3.6 M-1.6 -52.3 l3.2 1.8 M-1.6 -50.5 l3.2 -1.8" stroke="#bfe6ff" stroke-width=".8" transform="translate(0 -1.4)"/>`;
- return g;
-}
-const ORN=[[388,222],[366,292],[408,362],[380,432]];
-function room(){
- let s=`<defs>${SYM}
- <pattern id="dam" width="48" height="48" patternUnits="userSpaceOnUse"><rect width="48" height="48" fill="#f8dbe7"/><path d="M24 8 l6 10 l-6 10 l-6 -10z" fill="#f2c6d8"/><circle cx="0" cy="0" r="4" fill="#f2c6d8"/><circle cx="48" cy="0" r="4" fill="#f2c6d8"/><circle cx="0" cy="48" r="4" fill="#f2c6d8"/><circle cx="48" cy="48" r="4" fill="#f2c6d8"/></pattern>
- <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1a46"/><stop offset="1" stop-color="#2d5a9e"/></linearGradient>
- <linearGradient id="mir" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8f1fb"/><stop offset=".5" stop-color="#9fb6cf"/><stop offset="1" stop-color="#dce8f5"/></linearGradient>
- <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffb347" stop-opacity=".55"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
- <filter id="grainF" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="4" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .45 0 0 0 0 .2 0 0 0 0 .32 0 0 0 .09 0"/></filter>
- <pattern id="grainP" width="160" height="160" patternUnits="userSpaceOnUse"><rect width="160" height="160" filter="url(#grainF)"/></pattern>
- <linearGradient id="ceil" gradientUnits="userSpaceOnUse" x1="0" y1="-20" x2="0" y2="300"><stop offset="0" stop-color="#5a1f48" stop-opacity=".28"/><stop offset="1" stop-color="#5a1f48" stop-opacity="0"/></linearGradient>
- <linearGradient id="wains" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffafc"/><stop offset="1" stop-color="#f1dce6"/></linearGradient>
- <linearGradient id="plank" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6c19a"/><stop offset=".5" stop-color="#dcb287"/><stop offset="1" stop-color="#cfa077"/></linearGradient>
- <pattern id="woodP" width="300" height="68" patternUnits="userSpaceOnUse"><rect width="300" height="34" fill="url(#plank)"/><rect y="34" width="300" height="34" fill="url(#plank)"/><path d="M0 12 q70 -4 150 2 t150 -1 M0 24 q90 5 170 -2 t130 3 M0 46 q60 4 140 -2 t160 2 M0 58 q100 -4 190 2 t110 -2" stroke="#b9875c" stroke-width="1" fill="none" opacity=".45"/><path d="M0 34 H300 M0 0 H300" stroke="#a8784e" stroke-width="2"/><path d="M200 0 V34 M60 34 V68" stroke="#a8784e" stroke-width="2"/><ellipse cx="110" cy="18" rx="6" ry="2.5" fill="none" stroke="#b9875c" stroke-width="1" opacity=".5"/></pattern>
- <linearGradient id="floorSh" gradientUnits="userSpaceOnUse" x1="0" y1="470" x2="0" y2="560"><stop offset="0" stop-color="#4a2010" stop-opacity=".25"/><stop offset="1" stop-color="#4a2010" stop-opacity="0"/></linearGradient>
- <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fde69a"/><stop offset=".45" stop-color="#d9a838"/><stop offset=".7" stop-color="#b8861e"/><stop offset="1" stop-color="#f0cc68"/></linearGradient>
- <linearGradient id="paint" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffdfd"/><stop offset="1" stop-color="#efdbe4"/></linearGradient>
- <linearGradient id="paintV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffefe"/><stop offset="1" stop-color="#ecd6e0"/></linearGradient>
- <linearGradient id="shadeR" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>
- <linearGradient id="shadeB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></linearGradient>
- <radialGradient id="shine" cx=".32" cy=".3" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".25" stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></radialGradient>
- <linearGradient id="tg" x1="0" y1="0" x2="1" y2=".2"><stop offset="0" stop-color="#3aa064"/><stop offset=".55" stop-color="#1d6a3e"/><stop offset="1" stop-color="#0e4426"/></linearGradient>
- <linearGradient id="trunk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c08a5c"/><stop offset="1" stop-color="#7a4a2a"/></linearGradient>
- <linearGradient id="curt" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d9b4f2"/><stop offset=".2" stop-color="#b58ad8"/><stop offset=".4" stop-color="#dcbaf4"/><stop offset=".6" stop-color="#a97ccc"/><stop offset=".8" stop-color="#d4aef0"/><stop offset="1" stop-color="#a074c4"/></linearGradient>
- <linearGradient id="brick" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7edf1"/><stop offset="1" stop-color="#dccad3"/></linearGradient>
- <radialGradient id="fbox" cx=".5" cy=".85" r=".8"><stop offset="0" stop-color="${S.kand?'#3a2418':'#a8481a'}"/><stop offset=".45" stop-color="${S.kand?'#24140c':'#4a1a0c'}"/><stop offset="1" stop-color="#160a06"/></radialGradient>
- <linearGradient id="log" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b07a50"/><stop offset="1" stop-color="#5a3420"/></linearGradient>
- <radialGradient id="rug" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fbc6da"/><stop offset=".75" stop-color="#f3a9c4"/><stop offset="1" stop-color="#e48aae"/></radialGradient>
- <linearGradient id="slateR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a4062"/><stop offset="1" stop-color="#2c2640"/></linearGradient>
- <radialGradient id="face" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fffdf2"/><stop offset="1" stop-color="#f1e2bf"/></radialGradient>
- <linearGradient id="book" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".18" stop-color="#fff" stop-opacity="0"/><stop offset=".8" stop-color="#000" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>
- <linearGradient id="shelfSh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a2a4a" stop-opacity=".25"/><stop offset="1" stop-color="#6a2a4a" stop-opacity="0"/></linearGradient>
- <linearGradient id="safe" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6d8f6"/><stop offset="1" stop-color="#b9a2de"/></linearGradient>
- <linearGradient id="giftR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8384e"/><stop offset="1" stop-color="#a81830"/></linearGradient>
- <filter id="blurSh" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter>
- </defs>`;
- // fal, lambéria, padló
- s+=`<rect x="-1200" y="-600" width="3600" height="1070" fill="url(#dam)"/><rect x="-1200" y="-600" width="3600" height="1070" fill="url(#grainP)"/><rect x="-1200" y="-600" width="3600" height="900" fill="url(#ceil)"/><rect x="-1200" y="380" width="3600" height="92" fill="url(#wains)"/><rect x="-1200" y="374" width="3600" height="10" fill="url(#paintV)"/><rect x="-1200" y="383" width="3600" height="3" fill="#e2bccd"/>`;
- for(let x=-1180;x<2400;x+=120)s+=`<rect x="${x+1}" y="395" width="96" height="66" rx="4" fill="none" stroke="#fff" stroke-width="2.5"/><rect x="${x}" y="394" width="96" height="66" rx="4" fill="none" stroke="#dfb3c6" stroke-width="2"/>`;
- for(let i=0;i<16;i++){const x=(i*157)%1180+10,y=(i*71)%300+40;s+=`<g transform="translate(${x} ${y})" opacity=".55"><path d="M0 -7 V7 M-6 -3.5 L6 3.5 M-6 3.5 L6 -3.5" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></g>`;}
- s+=`<path d="M-480 20 Q-330 44 -180 18 T120 20 T420 16 T720 22 T1020 18 T1320 20 T1680 18" stroke="#c99ae6" stroke-width="2" fill="none"/>`;
- for(let i=-12;i<42;i++){const x=20+i*40,y=14+Math.sin(i/30*Math.PI*4)*12+12;s+=`<circle cx="${x}" cy="${y+6}" r="5" fill="${['#ffd84a','#ff9ac8','#b9f0ff','#d8b8ff'][(i+40)%4]}" class="tw" style="animation-delay:${((i+40)%5)*.3}s"/>`;}
- s+=`<g transform="translate(282 66)"><path d="M0 0 q-10 30 -6 60 M10 0 q10 30 6 60" stroke="#ff9ac8" stroke-width="2.5" fill="none"/><circle cx="5" cy="-2" r="4" fill="#ff9ac8"/><ellipse cx="-6" cy="72" rx="8" ry="16" fill="#ffc2dc" transform="rotate(10 -6 72)"/><ellipse cx="16" cy="70" rx="8" ry="16" fill="#ffc2dc" transform="rotate(-10 16 70)"/><path d="M-10 64 h8 M12 62 h8" stroke="#ff8ac0" stroke-width="2"/></g>`;
- s+=`<rect x="-1200" y="470" width="3600" height="800" fill="url(#woodP)"/><rect x="-1200" y="470" width="3600" height="90" fill="url(#floorSh)"/><rect x="-1200" y="468" width="3600" height="6" fill="#f4e4ec"/>`;
- if(!S.kand)s+=`<ellipse class="glowp" cx="170" cy="500" rx="260" ry="110" fill="url(#glow)"/>`;
- s+=`<ellipse cx="640" cy="583" rx="334" ry="53" fill="#c87896" opacity=".35"/><ellipse cx="640" cy="580" rx="330" ry="50" fill="url(#rug)"/><ellipse cx="640" cy="580" rx="310" ry="42" fill="none" stroke="#e8b828" stroke-width="3" stroke-dasharray="10 8"/><ellipse cx="640" cy="580" rx="270" ry="32" fill="none" stroke="#fff" stroke-width="2" opacity=".5"/>`;
- s+=`<g filter="url(#blurSh)" fill="#6a2040" opacity=".26"><rect x="52" y="292" width="264" height="190" rx="8"/><ellipse cx="178" cy="198" rx="68" ry="82"/><rect x="504" y="40" width="240" height="92"/><rect x="514" y="150" width="216" height="220"/><rect x="770" y="94" width="152" height="162"/><rect x="936" y="64" width="76" height="176" rx="14"/><rect x="764" y="284" width="250" height="330"/><rect x="1022" y="148" width="178" height="470"/><rect x="488" y="414" width="264" height="190"/></g>`;
- s+=`<g filter="url(#blurSh)" fill="#4a1a10" opacity=".3"><ellipse cx="174" cy="480" rx="150" ry="10"/><ellipse cx="392" cy="580" rx="110" ry="14"/><ellipse cx="612" cy="600" rx="140" ry="10"/><ellipse cx="884" cy="610" rx="135" ry="10"/><ellipse cx="1106" cy="616" rx="96" ry="8"/></g>`;
- // portrék
- DEERS.forEach((d,i)=>{const fx=498+i*82;s+=`<rect x="${fx}" y="34" width="66" height="88" rx="4" fill="url(#gold)"/><rect x="${fx+3}" y="37" width="60" height="82" rx="3" fill="none" stroke="#8a6014" stroke-width="1" opacity=".6"/><rect x="${fx+6}" y="40" width="54" height="76" fill="#fff0f5"/><rect x="${fx+6}" y="40" width="54" height="76" fill="url(#shadeB)" opacity=".5"/>${deer(fx+33,80,.62,d.bells,d.nose)}`;});
- // ablak
- s+=`<rect x="508" y="146" width="204" height="206" rx="8" fill="url(#paint)"/><rect x="518" y="156" width="184" height="186" fill="none" stroke="#e2c4d2" stroke-width="2"/><rect x="520" y="158" width="180" height="182" fill="url(#sky)"/>`;
- s+=`<circle cx="660" cy="190" r="16" fill="#fff6c8"/><circle cx="654" cy="186" r="15" fill="#2a4f8e" opacity=".0"/>`;
- [[545,175],[590,200],[620,170],[575,230],[680,240]].forEach(p=>s+=`<circle cx="${p[0]}" cy="${p[1]}" r="1.8" fill="#fff" class="tw"/>`);
- s+='<clipPath id="wclip"><rect x="520" y="158" width="180" height="182"/></clipPath><g clip-path="url(#wclip)">';for(let i=0;i<22;i++)s+=`<circle class="snow" cx="${524+(i*47)%176}" cy="${150+(i*13)%30}" r="${1.4+(i%3)*.8}" fill="#fff" opacity=".85" style="animation-duration:${5+(i%5)}s;animation-delay:-${(i*.73)%6}s"/>`;s+='</g>';
- s+=`<path d="M520 300 Q580 280 640 296 T700 290 V340 H520Z" fill="#eef5ff"/>`;
- [[548,324,1],[586,330,-1],[664,322,1]].forEach(([x,y,f],i)=>s+=`<g transform="translate(${x} ${y}) scale(${.6*f} .6)">${balerina(i)}</g>`);
- s+=`<rect x="606" y="158" width="8" height="182" fill="url(#paint)"/><rect x="520" y="245" width="180" height="8" fill="url(#paintV)"/><rect x="520" y="158" width="180" height="182" fill="url(#shadeR)" opacity=".5"/>`;
- s+=`<path d="M520 158 q30 10 20 40 q-10 -20 -20 -15z M700 158 q-30 10 -20 40 q10 -20 20 -15z" fill="rgba(255,255,255,.55)"/>`;
- if(S.uvAblak)s+=`<g fill="#c9a2ff" opacity=".85" font-family="Caveat" font-size="15"><text x="526" y="200">...annyi órakor...</text><text x="548" y="230">...20 percig...</text></g>`;
- s+=`<rect x="500" y="350" width="220" height="12" rx="3" fill="url(#paintV)" stroke="#e2c4d2"/>`;
- s+=`<path d="M496 140 q-10 110 6 220 l22 0 q-14 -110 -4 -220z" fill="url(#curt)"/><path d="M724 140 q10 110 -6 220 l-22 0 q14 -110 4 -220z" fill="url(#curt)"/><rect x="488" y="132" width="244" height="12" rx="6" fill="url(#gold)"/><circle cx="488" cy="138" r="8" fill="url(#gold)"/><circle cx="732" cy="138" r="8" fill="url(#gold)"/><path d="M500 260 q-12 -8 -16 4 q8 6 16 -4 q4 12 16 6 q-6 -12 -16 -6z" fill="#ff8ac0"/><path d="M720 260 q-12 -8 -16 4 q8 6 16 -4 q4 12 16 6 q-6 -12 -16 -6z" fill="#ff8ac0"/>`;
- // íróasztal
- s+=`<rect x="498" y="426" width="224" height="130" fill="url(#paint)"/><rect x="498" y="426" width="224" height="14" fill="#6a2040" opacity=".08"/><rect x="478" y="408" width="264" height="18" rx="4" fill="url(#paintV)" stroke="#e2c4d2"/><rect x="478" y="420" width="264" height="6" rx="2" fill="#e8cdd9"/><path d="M492 556 h18 l-3 40 h-12z M710 556 h18 l-3 40 h-12z" fill="url(#paint)" stroke="#e2c4d2"/>`;
- s+=`<rect x="556" y="440" width="108" height="46" rx="4" fill="${S.fiok?'#f9e8ef':'#efd6bd'}" stroke="#e8bfd0" stroke-width="3"/><rect x="556" y="440" width="108" height="46" rx="4" fill="url(#shadeB)"/><circle cx="610" cy="463" r="5" fill="url(#gold)" stroke="#8a6014" stroke-width=".8"/>`;
- if(!S.fiok)s+=`<rect x="602" y="472" width="16" height="10" rx="2" fill="#c9962a"/>`;
- s+=`<rect x="520" y="496" width="80" height="50" rx="3" fill="#f3d3e0" stroke="#e8bfd0" stroke-width="2"/><rect x="620" y="496" width="80" height="50" rx="3" fill="#f3d3e0" stroke="#e8bfd0" stroke-width="2"/><rect x="520" y="496" width="80" height="50" rx="3" fill="url(#shadeB)"/><rect x="620" y="496" width="80" height="50" rx="3" fill="url(#shadeB)"/><circle cx="560" cy="521" r="3.5" fill="url(#gold)"/><circle cx="660" cy="521" r="3.5" fill="url(#gold)"/>`;
- s+=`<g transform="rotate(-6 560 398)"><rect x="520" y="388" width="74" height="22" rx="2" fill="#fff6dc"/><path d="M528 395h50M528 401h40" stroke="#8a7aa8" stroke-width="2"/><circle cx="584" cy="404" r="5" fill="#c8243c"/></g>`;
- s+=`<ellipse class="glowp" cx="619" cy="366" rx="34" ry="34" fill="url(#glow)"/><rect x="608" y="404" width="22" height="5" rx="2" fill="#c9962a"/><rect x="613" y="376" width="12" height="29" rx="3" fill="#fff6ee"/><path d="M613 384 q6 3 12 0" stroke="#f3d3e0" stroke-width="2" fill="none"/><line x1="619" y1="376" x2="619" y2="372" stroke="#3b2418" stroke-width="1.5"/><path class="flame" d="M619 358 q7 9 0 15 q-7 -6 0 -15z" fill="#ffb83a"/><path class="flame" d="M619 364 q3.5 5 0 8.5 q-3.5 -3.5 0 -8.5z" fill="#fff3b0"/>`;
- s+=`<rect x="644" y="384" width="74" height="26" rx="4" fill="#e889b0"/><rect x="644" y="384" width="74" height="26" rx="4" fill="url(#shadeR)"/><rect x="644" y="384" width="74" height="6" rx="3" fill="#f2c230"/><path d="M650 398h62" stroke="#f2c230" stroke-width="2" stroke-dasharray="3 4"/><circle cx="724" cy="396" r="5" fill="#f2c230"/><rect x="722" y="390" width="10" height="3" fill="#f2c230"/>`;
- s+=`<g transform="translate(681 384)"><path d="M-1 0 v-9 M1 0 l3 -9" stroke="#f6d2b0" stroke-width="1.8"/><ellipse cx="0" cy="-10" rx="9" ry="3" fill="${S.zene?'#ffd84a':'#fff'}"/><rect x="-2.5" y="-20" width="5" height="10" rx="2" fill="#ff8ac0"/><path d="M-2 -18 q-5 -6 -2 -9 M2 -18 q5 -6 2 -9" stroke="#f6d2b0" stroke-width="1.4" fill="none"/><circle cx="0" cy="-23" r="3.2" fill="#f6d2b0"/><circle cx="0" cy="-26" r="2" fill="#fde4ee"/></g>`;
- // kandalló
- s+=`<rect x="40" y="296" width="260" height="178" rx="6" fill="#e6d4dc"/>`;
- for(let y=310;y<470;y+=22)for(let x=(y/22)%2?46:62;x<290;x+=34)s+=`<rect x="${x}" y="${y}" width="30" height="18" rx="3" fill="url(#brick)"/>`;
- s+=`<rect x="40" y="296" width="260" height="178" rx="6" fill="url(#shadeR)" opacity=".6"/><path d="M80 474 V388 Q170 318 260 388 V474Z" fill="#cdb6c2"/><path d="M86 474 V392 Q170 330 254 392 V474Z" fill="url(#fbox)"/>`;
- s+=`<rect x="104" y="452" width="132" height="14" rx="6" fill="url(#log)"/><rect x="120" y="444" width="100" height="12" rx="6" fill="url(#log)"/><circle cx="110" cy="459" r="6" fill="#d8a878" stroke="#8a5a3a"/><circle cx="126" cy="450" r="5.5" fill="#d8a878" stroke="#8a5a3a"/>${S.kand?'':'<ellipse cx="170" cy="462" rx="70" ry="8" fill="#ff7a1a" opacity=".55" class="glowp"/>'}`;
- if(!S.kand)s+=`<g class="fire"><path d="M122 450 Q130 400 150 380 Q148 420 170 430 Q172 390 196 370 Q200 410 218 450Z" fill="#ff8a1a"/></g><g class="fire2"><path d="M140 450 Q150 415 165 405 Q168 430 182 432 Q186 412 200 402 Q204 430 205 450Z" fill="#ffd84a"/></g>`;
- else s+=`<path d="M150 440 q-8 -14 2 -26 q8 -12 0 -24 M184 440 q8 -16 -2 -28 q-8 -10 2 -22" stroke="#c9bcc4" stroke-width="4" fill="none" opacity=".55" stroke-linecap="round" class="tw"/><rect x="157" y="398" width="26" height="30" rx="4" fill="#3a2a1a" stroke="#c9962a" stroke-width="2" opacity=".9"/>`;
- s+=`<rect x="24" y="282" width="292" height="24" rx="5" fill="url(#paintV)" stroke="#e2c4d2"/><rect x="24" y="282" width="292" height="5" rx="2.5" fill="#fff"/><rect x="30" y="300" width="280" height="6" fill="#6a2040" opacity=".1"/>`;
- SOCKS.forEach((c,i)=>{s+=`<g transform="translate(${62+i*62} 306)">${sock(i,'r')}</g>`;});
- // a Diótörő üres helye
- s+=`<g transform="translate(286 282)"><rect x="-20" y="-7" width="40" height="7" rx="2" fill="#c9962a"/><rect x="-16" y="-11" width="32" height="5" rx="2" fill="#a8327e"/>`;
- if(S.done)s+=`<g transform="translate(0 -12) scale(.36)">${deer(0,-50,1,5,false).replace(/^<g transform="translate\(0 -50\) scale\(1\)">/,'<g transform="translate(0 -50)">')}</g>`;
- else s+=`<path d="M-9 -12 v-26 a9 9 0 0 1 18 0 v26" fill="none" stroke="#c9a2ff" stroke-width="1.6" stroke-dasharray="3 3" class="tw"/><text x="0" y="-26" text-anchor="middle" font-size="12" fill="#a8327e" font-family="Nunito" font-weight="700">?</text>`;
- s+=`<path d="M-15 -11 v-38 a15 15 0 0 1 30 0 v38z" fill="rgba(220,240,255,.28)" stroke="rgba(255,255,255,.9)" stroke-width="1.5"/><path class="dshine" d="M-10 -16 v-30 a10 10 0 0 1 6 -9" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="0" cy="-66" r="3" fill="#c9962a"/></g>`;
- // tükör
- s+=`<ellipse cx="170" cy="190" rx="66" ry="80" fill="url(#mir)" stroke="url(#gold)" stroke-width="11"/><ellipse cx="170" cy="190" rx="60" ry="74" fill="none" stroke="#8a6014" stroke-width="1.2" opacity=".5"/><path d="M130 150 q20 -30 50 -36" stroke="#fff" stroke-width="5" fill="none" opacity=".7" stroke-linecap="round"/><circle cx="170" cy="104" r="8" fill="url(#gold)"/>`;
- // karácsonyfa
- s+=`<rect x="378" y="500" width="24" height="26" fill="url(#trunk)"/>`;
- const tier=(ax,ay,hw,by,c1,c2)=>{let d=`M${ax} ${ay} L${ax+hw} ${by}`;const n=6;for(let k=n;k>0;k--){const x2=ax-hw+(k-1)*2*hw/n,xm=x2+hw/n;d+=` Q${xm} ${by+12} ${x2} ${by}`;}return `<path d="${d}Z" fill="${c1}" stroke="${c1}" stroke-width="4" stroke-linejoin="round"/><path d="M${ax} ${ay} L${ax-hw} ${by} L${ax-hw*.35} ${by}Z" fill="${c2}" opacity=".55"/>`;};
- s+=tier(390,290,88,500,'url(#tg)','#4ab874')+tier(390,226,68,412,'url(#tg)','#52c07c')+tier(390,172,52,318,'url(#tg)','#5ac884');
- [[290,500,88],[226,412,68],[172,318,52]].forEach(([ay,by,hw])=>{for(let k=0;k<9;k++){const t=(k+1)/10,y=ay+(by-ay)*t,w=hw*t;s+=`<path d="M${390-w*.85} ${y} q${w*.3} 6 ${w*.55} 1 M${390+w*.2} ${y+3} q${w*.3} 5 ${w*.6} -1" stroke="#0c3a20" stroke-width="1.2" fill="none" opacity=".35"/>`;}});
- s+=`<path d="M342 300 Q390 314 436 296 M330 398 Q392 416 452 392 M316 488 Q392 506 470 480" stroke="#ffe8a0" stroke-width="1.2" fill="none" opacity=".7"/>`;
- [[342,300,436,296,314],[330,398,452,392,416],[316,488,470,480,506]].forEach(([x1,y1,x2,y2,cy],r)=>{for(let k=1;k<8;k++){const t=k/8,x=(1-t)*(1-t)*x1+2*(1-t)*t*390+t*t*x2,y=(1-t)*(1-t)*y1+2*(1-t)*t*cy+t*t*y2;s+=`<circle class="lt" cx="${x.toFixed(1)}" cy="${(y+2).toFixed(1)}" r="3.2" fill="${['#ffd84a','#ff6aa8','#7ad8ff','#b9f07a'][(k+r)%4]}" style="animation-delay:${((k*3+r)%7)*.2}s"/>`;}});
- ORN.forEach((p,i)=>{const c=S.fa[i];s+=c?`<rect x="${p[0]-2.5}" y="${p[1]-15}" width="5" height="4" rx="1" fill="url(#gold)"/><circle cx="${p[0]}" cy="${p[1]}" r="11" fill="${COL[c]}"/><circle cx="${p[0]}" cy="${p[1]}" r="11" fill="url(#shine)"/>`:`<circle cx="${p[0]}" cy="${p[1]}" r="9" fill="none" stroke="#c9d6c0" stroke-width="2" stroke-dasharray="3 3"/>`;});
- s+=S.faOk?`<use href="#sGold" x="366" y="150" width="48" height="48"/><circle cx="390" cy="174" r="34" fill="#ffd84a" opacity=".25"/>`:`<polygon points="390,152 395,166 409,166 398,175 402,189 390,180 378,189 382,175 371,166 385,166" fill="#8a8a7a"/>`;
- // ajándék
- if(S.doboz)s+=`<rect x="338" y="520" width="96" height="58" rx="5" fill="url(#giftR)"/><rect x="380" y="520" width="12" height="58" fill="#f2c230"/><g transform="rotate(-24 338 520)"><rect x="332" y="498" width="106" height="20" rx="4" fill="#d83a4e"/></g>`;
- else s+=`<rect x="338" y="520" width="96" height="58" rx="5" fill="url(#giftR)"/><rect x="380" y="520" width="12" height="58" fill="#f2c230"/><rect x="332" y="508" width="108" height="18" rx="4" fill="#d83a4e"/><rect x="380" y="508" width="12" height="18" fill="#f2c230"/><path d="M386 508 q-20 -18 -24 -4 q8 8 24 4 q16 4 24 -4 q-4 -14 -24 4" fill="#f2c230"/><rect x="398" y="536" width="16" height="14" rx="2" fill="#8a8a8a"/><path d="M401 536 v-5 a5 5 0 0 1 10 0 v5" stroke="#8a8a8a" stroke-width="3" fill="none"/>`;
- s+=`<rect x="300" y="540" width="36" height="34" rx="4" fill="#3b8cf0"/><rect x="315" y="540" width="6" height="34" fill="#fff"/><rect x="300" y="540" width="36" height="34" rx="4" fill="url(#shadeR)"/><rect x="440" y="548" width="40" height="28" rx="4" fill="#f2c230"/><rect x="456" y="548" width="7" height="28" fill="#c8243c"/><rect x="440" y="548" width="40" height="28" rx="4" fill="url(#shadeR)"/><rect x="338" y="520" width="96" height="58" rx="5" fill="url(#shadeR)"/>`;
- // tábla
- s+=`<rect x="756" y="86" width="152" height="162" rx="6" fill="url(#log)"/><rect x="766" y="96" width="132" height="142" fill="url(#slateR)"/><path d="M772 230 q30 -6 60 0 M800 110 q20 4 40 -2" stroke="#fff" stroke-width="3" opacity=".06" fill="none"/>`;
- s+=`<g>${BOARD(772,103,.27,'#e8f0e0')}</g><rect x="800" y="244" width="40" height="6" fill="#f3e6d0"/>`;
- // óra
- const ha=((S.ora.h%12)+S.ora.m/60)*30,ma=S.ora.m*6;
- s+=`<rect x="928" y="56" width="74" height="176" rx="14" fill="url(#paint)" stroke="#e2c4d2"/><rect x="928" y="56" width="74" height="176" rx="14" fill="url(#shadeR)" opacity=".6"/><path d="M928 70 q37 -30 74 0" fill="#f3d3e0"/>`;
- s+=`<circle cx="965" cy="104" r="28" fill="url(#face)" stroke="url(#gold)" stroke-width="5"/>`;
- for(let i=0;i<12;i++){const a=i*Math.PI/6;s+=`<circle cx="${965+Math.sin(a)*22}" cy="${104-Math.cos(a)*22}" r="1.8" fill="#5a3a20"/>`;}
- s+=`<line x1="965" y1="104" x2="${965+Math.sin(ha*Math.PI/180)*13}" y2="${104-Math.cos(ha*Math.PI/180)*13}" stroke="#c8243c" stroke-width="3.5" stroke-linecap="round"/><line x1="965" y1="104" x2="${965+Math.sin(ma*Math.PI/180)*21}" y2="${104-Math.cos(ma*Math.PI/180)*21}" stroke="#2a4f9e" stroke-width="2.5" stroke-linecap="round"/>`;
- s+=`<g transform="translate(965 50)"><ellipse cx="0" cy="0" rx="13" ry="15" fill="#9a6a3a"/><path d="M-11 -12 l4 6 M11 -12 l-4 6" stroke="#9a6a3a" stroke-width="4" stroke-linecap="round"/><circle cx="-5" cy="-3" r="5" fill="#fff6c8"/><circle cx="5" cy="-3" r="5" fill="#fff6c8"/>${S.oraOk?'<path d="M-8 -3 q3 -3 6 0 M2 -3 q3 -3 6 0" stroke="#2b1a12" stroke-width="1.6" fill="none" stroke-linecap="round"/>':'<circle cx="-5" cy="-3" r="2.4" fill="#2b1a12"/><circle cx="5" cy="-3" r="2.4" fill="#2b1a12"/><circle cx="-4.2" cy="-3.8" r=".8" fill="#fff"/><circle cx="5.8" cy="-3.8" r=".8" fill="#fff"/>'}<circle cx="-8" cy="3" r="2" fill="#ff9ab0" opacity=".7"/><circle cx="8" cy="3" r="2" fill="#ff9ab0" opacity=".7"/><path d="M-2 2 l2 4 l2 -4z" fill="#f2c230"/><ellipse cx="0" cy="8" rx="7" ry="5" fill="#c9a070"/></g>`;
- if(S.oraOk)[[-20,-10],[20,-14],[-16,10],[19,8]].forEach(([x,y],i)=>s+=`<text x="${965+x}" y="${50+y}" text-anchor="middle" font-size="9" fill="#e8b828" class="tw" style="animation-delay:${i*.3}s">★</text>`);
- s+=`<rect x="944" y="144" width="42" height="80" rx="6" fill="#f3dde7" stroke="#e2c4d2"/><g class="pend"><line x1="965" y1="150" x2="965" y2="204" stroke="#c9962a" stroke-width="3"/><circle cx="965" cy="208" r="9" fill="url(#gold)"/></g>`;
- 
- // egérlyuk
- s+=`<path d="M720 470 v-16 a14 14 0 0 1 28 0 v16z" fill="#1a0a06"/><clipPath id="mclip"><path d="M720 470 v-16 a14 14 0 0 1 28 0 v16z"/></clipPath><g clip-path="url(#mclip)"><g class="peek"><g transform="translate(734 466)"><circle cx="-6" cy="-6" r="4" fill="#9a9eaa"/><circle cx="6" cy="-6" r="4" fill="#9a9eaa"/><ellipse cx="0" cy="0" rx="7" ry="6" fill="#b8bcc8"/><circle cx="-2.5" cy="-1" r="1.2" fill="#2b1a12"/><circle cx="2.5" cy="-1" r="1.2" fill="#2b1a12"/><circle cx="0" cy="1.6" r="1" fill="#ff9ab0"/><path d="M-5 -10 l2 -4 2 3 1 -4 1 4 2 -3 2 4z" fill="#f2c230"/></g></g></g>`;
- // könyvespolc
- s+=`<rect x="754" y="276" width="250" height="330" rx="6" fill="url(#paint)" stroke="#e2c4d2"/><rect x="766" y="288" width="226" height="306" fill="#f3dde7"/>`;
- const sh=[['kék','piros','zöld','barna','piros','sárga','lila'],['zöld','piros','kék','piros','barna','sárga','piros','zöld','piros'],['barna','piros','kék']];
- [[288,378],[384,474],[480,594]].forEach(([y0,y1],r)=>{let x=772;sh[r].forEach((c,i)=>{const w=r===1?20:22,hh=(y1-y0)-14-((i*7)%13);if(!(r===1&&i===6&&S.konyv))s+=`<rect x="${x}" y="${y1-hh}" width="${w}" height="${hh}" rx="2" fill="${COL[c]}"/><rect x="${x}" y="${y1-hh}" width="${w}" height="${hh}" rx="2" fill="url(#book)"/><rect x="${x+3}" y="${y1-hh+10}" width="${w-6}" height="3" fill="url(#gold)" opacity=".8"/><rect x="${x+3}" y="${y1-18}" width="${w-6}" height="2" fill="url(#gold)" opacity=".7"/>`;x+=w+3;});s+=`<rect x="766" y="${y0}" width="226" height="22" fill="url(#shelfSh)"/><rect x="766" y="${y1}" width="226" height="10" fill="url(#paintV)" stroke="#e2c4d2" stroke-width=".8"/>`;});
- s+=`<rect x="886" y="500" width="100" height="94" rx="6" fill="${S.szef?'#4a4f5a':'url(#safe)'}" stroke="#a48ac8" stroke-width="3"/><circle cx="936" cy="546" r="17" fill="url(#gold)"/><circle cx="936" cy="546" r="12" fill="#b9a2de" stroke="#8a72b0"/><circle cx="936" cy="546" r="4" fill="url(#gold)"/>`;
- for(let k=0;k<12;k++){const a=k*Math.PI/6;s+=`<line x1="${936+Math.sin(a)*13.5}" y1="${546-Math.cos(a)*13.5}" x2="${936+Math.sin(a)*16}" y2="${546-Math.cos(a)*16}" stroke="#6a5288" stroke-width="1"/>`;}
- if(S.szef)s+=`<rect x="886" y="500" width="100" height="94" rx="6" fill="#1e2028"/><rect x="986" y="500" width="14" height="94" fill="#d8c6ef"/>`;
- // ajtó
- s+=`<rect x="1014" y="140" width="176" height="472" rx="6" fill="url(#paint)" stroke="#dfb3c6"/><rect x="1026" y="152" width="152" height="460" rx="4" fill="${S.done?'#ffe6a8':'#fde4ee'}"/><rect x="1026" y="152" width="152" height="460" rx="4" fill="url(#shadeR)" opacity=".55"/>`;
- if(!S.done){[[1042,176,130],[1110,176,130],[1042,420,170],[1110,420,170]].forEach(([x,y,h])=>s+=`<rect x="${x}" y="${y}" width="52" height="${h}" rx="4" fill="url(#shadeB)" opacity=".7"/><rect x="${x+1.5}" y="${y+1.5}" width="52" height="${h}" rx="4" fill="none" stroke="#fff" stroke-width="3"/><rect x="${x}" y="${y}" width="52" height="${h}" rx="4" fill="none" stroke="#e2b6c9" stroke-width="2"/>`);
-  s+=`<circle cx="1102" cy="240" r="34" fill="none" stroke="#2f8a4a" stroke-width="14"/><path d="M1102 206 q-16 -12 -20 2 q10 8 20 -2 q10 10 20 2 q-4 -14 -20 -2z" fill="#ff8ac0"/><circle cx="1086" cy="212" r="4" fill="#c8243c"/><circle cx="1118" cy="212" r="4" fill="#c8243c"/>`;
-  s+=`<rect x="1040" y="330" width="124" height="70" rx="8" fill="#2b1a12" stroke="url(#gold)" stroke-width="4"/>`;
-  for(let i=0;i<7;i++)s+=`<rect x="${1048+i*16}" y="352" width="12" height="22" rx="3" fill="${S.letters.length>i?'#f2c230':'#4a3a2a'}" class="${S.letters.length>i?'':'tw'}"/>`;
-  s+=`<text x="1102" y="392" text-anchor="middle" fill="#c9962a" font-size="11" font-family="Nunito">VARÁZSZÁR</text><circle cx="1160" cy="410" r="8" fill="url(#gold)" stroke="#8a6014" stroke-width="1"/><circle cx="1158" cy="408" r="2.5" fill="#fff" opacity=".7"/>`;}
- else s+=`<ellipse class="glowp" cx="1102" cy="470" rx="90" ry="140" fill="#fff6c8" opacity=".8"/><g transform="translate(1102 560)"><rect x="-38" y="-40" width="76" height="46" rx="4" fill="#c8243c"/><rect x="-6" y="-40" width="12" height="46" fill="#f2c230"/><rect x="-44" y="-50" width="88" height="14" rx="4" fill="#d83a4e" transform="rotate(-18 -44 -50)"/><path d="M-20 -62 q-6 -18 8 -14 M18 -68 q10 -14 14 0" stroke="#f2c230" stroke-width="5" fill="none" stroke-linecap="round"/></g>`;
- // érintési zónák
- const HS=[['tukor',100,104,140,172],['bura',266,214,42,72],['kandallo',40,296,260,180],['portrek',494,30,240,98],['ablak',508,140,204,212],['levelke',512,380,90,32],['asztal',478,412,264,184],['fa',306,140,170,370],['ajandek',330,500,112,80],['tabla',756,86,152,162],['ora',928,56,74,176],['polc',754,276,250,220],['szef',880,496,112,102],['ajto',1014,140,176,472],['zene',638,346,100,66],['eger',714,436,40,36]];
- HS.forEach(([id,x,y,w,h])=>s+=`<rect class="hs" data-id="${id}" x="${x}" y="${y}" width="${w}" height="${h}" rx="8"/>`);
- const r=$('room');r.innerHTML=s;
- r.querySelectorAll('.hs').forEach(el=>el.addEventListener('click',()=>{audio();tap(el.dataset.id);}));
-}
-
-/* ---------- interakció ---------- */
-const NAMES={tukor:'tükör',kandallo:'kandalló',portrek:'portrék',ablak:'ablak',levelke:'levél',asztal:'íróasztal',fa:'karácsonyfa',ajandek:'ajándékdoboz',tabla:'tábla',ora:'falióra',polc:'könyvespolc',szef:'széf',ajto:'ajtó'};
-function tap(id){
- const ts=TAP2STEP[id];if(ts)lastStep=typeof ts==='function'?ts():ts;
- if(sel){const it=sel;setSel(null);if(!useOn(it,id)){sfx.no();toast('A(z) '+ITEMS[it].n+' itt nem segít.');}return;}
- sfx.click();OPEN[id]();
-}
-function useOn(it,id){
- if(it==='kulcs'&&id==='ajandek'){S.doboz=true;useUp('kulcs');give('level');sfx.ok();room();panel('Ajándékdoboz','<p>Kattan a lakat, és felpattan a doboz teteje! Benne egy levél, de az írása nagyon furcsa...</p><div style="width:110px;margin:0 auto">'+ITEMS.level.svg+'</div><p class="small">A levél bekerült a tárgyaid közé.</p>');return true;}
- if(it==='level'&&id==='tukor'){S.tukor=true;save();sfx.ok();OPEN.tukor();return true;}
- if(it==='lampa'&&id==='ablak'){S.uvAblak=true;save();sfx.ok();OPEN.ablak();return true;}
- if(it==='lampa'&&id==='kandallo'){sfx.click();toast('A pálca fényében jól látszik: a lángok mögött egy aranybetű csillog! Előbb el kellene oltani a tüzet...');return true;}
- if(it==='hogolyo'&&id==='kandallo'){if(S.kand)return false;S.kand=true;useUp('hogolyo');sfx.sizzle();letter('Ö');save();room();OPEN.kandallo();return true;}
- if(it==='hogolyo'){sfx.click();toast('A hógolyó hideg és vizes. Valami forrót kellene vele eloltani...');return true;}
- if(it==='kartya'&&id==='fa'){OPEN.fa();return true;}
- return false;
-}
-const KEYS=[['#ff8ac0',523,'rózsaszín'],['#b08aff',587,'lila'],['#8ac8ff',659,'kék'],['#7ee0b0',784,'zöld'],['#ffd84a',880,'arany']];
-const MEL=[2,0,2,1,4,3];
-function KOTTA(){let g='<svg class="fig" viewBox="0 0 520 170" style="max-width:460px;max-height:24vh"><rect width="520" height="170" rx="8" fill="#fff6dc"/>';for(let i=0;i<5;i++)g+=`<line x1="20" y1="${40+i*22}" x2="500" y2="${40+i*22}" stroke="#b8a888" stroke-width="2"/>`;
- g+='<text x="26" y="118" font-size="78" fill="#5a3a20" font-family="serif">𝄞</text>';
- MEL.forEach((k,i)=>{const x=120+i*64,y=128-k*22;g+=`<ellipse cx="${x}" cy="${y}" rx="15" ry="11" fill="${KEYS[k][0]}" stroke="#5a3a20" stroke-width="2" transform="rotate(-18 ${x} ${y})"/><line x1="${x+13}" y1="${y-3}" x2="${x+13}" y2="${y-58}" stroke="#5a3a20" stroke-width="2.5"/>`;});
- return g+'</svg>';}
-const OPEN={
- bura(){panel('Üvegbura',S.done?'<p>A Diótörő, keresztapa ajándéka, büszkén áll a helyén, és mintha rád kacsintana...</p>':'<p>Az üvegbura alatt üres a talapzat, csak egy halvány, lila körvonal ragyog rajta. Mellette egy kis cetli:</p><div class="paper" style="text-align:center">Ide kerül majd az ajándékod. – D.</div>');},
- eger(){sfx.click();toast(['Egy apró korona villan a lyukban... az Egérkirály les rád!','Cin-cin! Valaki kuncog az egérlyukban.','Két apró, fekete gombszem pislog rád a sötétből.'][Math.floor(Math.random()*3)]);},
- zene(){
-  duck(true);
-  const box=on=>`<svg class="fig" viewBox="0 0 300 200" style="max-width:200px;max-height:${on?'26vh':'20vh'}"><rect x="40" y="120" width="220" height="70" rx="10" fill="#e889b0"/><rect x="40" y="120" width="220" height="14" rx="7" fill="#f2c230"/><path d="M56 160h188" stroke="#f2c230" stroke-width="4" stroke-dasharray="6 8"/><g transform="translate(150 120)"><g>${on?'<animateTransform attributeName="transform" type="scale" values="1 1;-1 1;1 1" dur="1.2s" repeatCount="indefinite"/>':''}<path d="M-3 0 v-26 M3 0 l8 -26" stroke="#f6d2b0" stroke-width="5" stroke-linecap="round"/><ellipse cx="0" cy="-28" rx="30" ry="9" fill="${on?'#ffd84a':'#fff'}"/><rect x="-7" y="-58" width="14" height="30" rx="6" fill="#ff8ac0"/><path d="M-6 -52 q-16 -16 -6 -30 M6 -52 q16 -16 6 -30" stroke="#f6d2b0" stroke-width="4.5" fill="none" stroke-linecap="round"/><circle cx="0" cy="-68" r="9" fill="#f6d2b0"/><circle cx="0" cy="-77" r="5" fill="#8a5530"/></g></g></svg>`;
-  if(S.zene){panel('Zenedoboz','<p>A balerina boldogan forog a dallamra.</p>'+box(true));return;}
-  let pos=0,mode=has('kotta')?'learn':'play',P=null;
-  const keys=()=>'<div class="pick" id="zk">'+KEYS.map((k,i)=>`<button class="tile" data-k="${i}" style="background:${k[0]};box-shadow:0 4px 0 rgba(0,0,0,.2);width:56px;height:56px" aria-label="${k[2]}"></button>`).join('')+'</div><div class="small" id="zp">'+'● '.repeat(pos)+'○ '.repeat(MEL.length-pos)+'</div>';
-  const html=()=>mode==='learn'
-   ?'<p>A kotta a zenedobozhoz tartozik. <b>Nézd meg jól, és jegyezd meg a színek sorrendjét!</b> Ha megvan, a kotta eltűnik, és fejből kell lejátszanod.</p>'+KOTTA()+'<p class="small">Balról jobbra kell lejátszani.</p><button class="btn" id="zGo">Megjegyeztem, jöhet! 🎵</button>'
-   :(has('kotta')?'<p><b>Most játszd le fejből a dallamot!</b></p>':'<p>A zenedoboz tetején egy kis balerina áll, alatta öt színes gomb. Milyen dallamot játszhatna? Kotta kellene hozzá...</p>')+box(false)+keys()+(has('kotta')?'<button class="btn ghost" id="zBack">📜 Még egyszer megnézem a kottát</button>':'');
-  const render=()=>{P.innerHTML=html();bind();};
-  const bind=()=>{
-   const go=$('zGo');if(go)go.onclick=()=>{sfx.click();mode='play';pos=0;render();};
-   const bk=$('zBack');if(bk)bk.onclick=()=>{sfx.click();mode='learn';pos=0;render();};
-   P.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;tone(KEYS[k][1],.35,'triangle',0,.18);
-    if(k===MEL[pos]){pos++;$('zp').textContent='● '.repeat(pos)+'○ '.repeat(MEL.length-pos);
-     if(pos===MEL.length){S.zene=true;letter('Ő');save();room();setTimeout(()=>{MEL.forEach((m,i)=>tone(KEYS[m][1],.3,'triangle',i*.22,.14));panel('Zenedoboz','<p><b>Megszólal a dallam, és a balerina forogni kezd!</b> A doboz aljából kipattan egy kis fiók, benne egy aranybetű.</p>'+box(true)+'<div class="tile" style="width:60px;height:72px;font-size:40px;margin:0 auto">Ő</div>');},500);}}
-    else{pos=0;sfx.no();$('zp').textContent='○ '.repeat(MEL.length);toast('Hamis hang! A balerina megtorpan. Kezdd elölről!');}});};
-  panel('Zenedoboz',html(),pb=>{P=pb;bind();});},
- levelke(){panel('Drosselmeyer keresztapa levele',`<div class="paper">Kedves ${esc(nm())}!<br>Elrejtettem a karácsonyi ajándékodat – <b>meg kell találnod!</b> A kis szobában vár, aminek az ajtaját varázszár őrzi. Csak akkor nyílik ki, ha kirakod rá <b>az ajándékod nevét – hét aranybetűből</b>. A betűket is elrejtettem a szalonban, hogy a kíváncsi egerek ne találják meg.<br>Jó keresgélést!<br><span style="float:right">Drosselmeyer keresztapa</span><br><br>U.i.: Az íróasztalom fiókjának kódja a díszkatonáim kabátgombjainak száma – <b>az egyérmestől a háromérmesig</b>.</div>`);},
- portrek(){let g='<svg class="fig" viewBox="0 0 620 300">';DEERS.forEach((d,i)=>{const x=20+i*200;g+=`<rect x="${x}" y="10" width="180" height="280" rx="8" fill="#c9962a"/><rect x="${x+12}" y="22" width="156" height="200" fill="#f3e1c0"/>${deer(x+90,116,1.42,d.bells,d.nose)}<text x="${x+90}" y="246" text-anchor="middle" font-size="26" fill="#ffd84a" letter-spacing="4">${'★'.repeat(d.stars)}</text><rect x="${x+40}" y="256" width="100" height="26" rx="4" fill="#5a331c"/><text x="${x+90}" y="275" text-anchor="middle" font-size="17" font-family="Nunito" fill="#ffe9b0">${d.n}</text>`;});g+='</svg>';
-  panel('Díszkatonák',g+'<p class="small">Három diótörő díszkatona, aranykeretben. A csillagok az érmeik, a kabátjukon aranygombok fénylenek.</p>');},
- asztal(){
-  if(S.fiok){panel('Íróasztal fiókja','<p>A fiók nyitva, üres. A tartalmát már elvetted.</p>');return;}
-  const v=[0,0,0];
-  panel('Íróasztal fiókja','<p>A fiókon háromjegyű számzár van.</p><div class="wheels">'+[0,1,2].map(i=>`<div class="wheel"><button data-u="${i}" aria-label="fel">▲</button><div class="d" id="w${i}">0</div><button data-d="${i}" aria-label="le">▼</button></div>`).join('')+'</div><button class="btn" id="fOk">Kinyitom</button>',pb=>{
-   pb.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const i=+b.dataset.u;v[i]=(v[i]+1)%10;$('w'+i).textContent=v[i];sfx.click();});
-   pb.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const i=+b.dataset.d;v[i]=(v[i]+9)%10;$('w'+i).textContent=v[i];sfx.click();});
-   $('fOk').onclick=()=>{if(v.join('')==='472'){S.fiok=true;give('kartya');letter('D');room();panel('Íróasztal fiókja','<p><b>Kattan a zár!</b> A fiókban egy díszkártya és egy csillogó aranybetű lapul.</p><div style="display:flex;justify-content:center;gap:14px;align-items:center"><div style="width:90px">'+ITEMS.kartya.svg+'</div><div class="tile" style="width:60px;height:72px;font-size:40px">D</div></div><p class="small">Mindkettő bekerült alulra. A kártyát megnézheted, ha kiválasztod.</p>');}else{sfx.no();toast('A zár nem enged. Biztos jó a sorrend?');}};
-  });},
- fa(){
-  const draw=()=>{let g='<svg class="fig" viewBox="0 0 400 430" style="max-width:340px"><rect x="188" y="380" width="24" height="40" fill="#7a4a2a"/><polygon points="200,40 330,390 70,390" fill="#1f6e3e" stroke="#1f6e3e" stroke-width="14" stroke-linejoin="round"/><polygon points="200,40 110,390 70,390" fill="#2f8a4a" opacity=".6"/>';
-   g+=S.faOk?'<use href="#sGold" x="168" y="4" width="64" height="64"/>':'<polygon points="200,12 206,30 225,30 210,41 216,59 200,48 184,59 190,41 175,30 194,30" fill="#8a8a7a"/>';
-   const P=[[200,110],[180,190],[222,270],[196,345]];
-   P.forEach((p,i)=>{const c=S.fa[i];g+=`<text x="${p[0]-62}" y="${p[1]+6}" font-size="16" fill="#fff" opacity=".7" font-family="Nunito">${i+1}.</text>`;g+=c?`<circle data-o="${i}" cx="${p[0]}" cy="${p[1]}" r="24" fill="${COL[c]}" style="cursor:pointer"/><circle cx="${p[0]-7}" cy="${p[1]-8}" r="6" fill="#fff" opacity=".6" pointer-events="none"/>`:`<circle data-o="${i}" cx="${p[0]}" cy="${p[1]}" r="22" fill="rgba(255,255,255,.12)" stroke="#e8f0e0" stroke-width="3" stroke-dasharray="5 4" style="cursor:pointer"/>`;});
-   return g+'<defs>'+SYM+'</defs></svg>';};
-  const html=()=>(S.faOk?'<p><b>A fa csillaga kigyulladt!</b></p>':'<p>Koppints a díszekre, hogy megváltoztasd a színüket.</p>')+draw()+(has('kartya')?'<button class="btn ghost" id="kLook">Díszkártya megnézése</button>':'');
-  const bind=pb=>{pb.querySelectorAll('[data-o]').forEach(el=>el.onclick=()=>{if(S.faOk)return;const i=+el.dataset.o,order=['','piros','zöld','kék','arany'];S.fa[i]=order[(order.indexOf(S.fa[i])+1)%5];sfx.click();check();pb.innerHTML=html();bind(pb);});const k=$('kLook');if(k)k.onclick=()=>{panel('Díszkártya',CARD+'<button class="btn" id="back">Vissza a fához</button>',p=>{$('back').onclick=()=>OPEN.fa();});};};
-  const check=()=>{if(S.fa.join(',')==='piros,zöld,kék,arany'){S.faOk=true;give('kulcs');letter('I');save();setTimeout(()=>{panel('Karácsonyfa','<p><b>A csillag kigyullad!</b> A fa tetejéről lepottyan egy aranybetű és egy kis rézkulcs.</p><div style="display:flex;justify-content:center;gap:14px;align-items:center"><div class="tile" style="width:60px;height:72px;font-size:40px">I</div><div style="width:90px">'+ITEMS.kulcs.svg+'</div></div>');room();},500);}else if(S.fa.every(Boolean)){toast('Minden dísz a helyén, de a csillag nem gyullad ki... Valami nem stimmel.');}save();};
-  panel('Karácsonyfa',html(),bind);},
- ajandek(){if(S.doboz){panel('Ajándékdoboz','<p>A doboz üres, a levelet már kivetted.</p>');return;}panel('Ajándékdoboz','<p>Egy szépen becsomagolt doboz a fa alatt. <b>Kis lakat</b> van rajta – kulcs kellene hozzá.</p><svg class="fig" viewBox="0 0 300 200" style="max-width:260px"><rect x="60" y="70" width="180" height="120" rx="8" fill="#c8243c"/><rect x="140" y="70" width="20" height="120" fill="#f2c230"/><rect x="50" y="50" width="200" height="30" rx="6" fill="#d83a4e"/><path d="M150 50 q-40 -40 -50 -8 q16 14 50 8 q34 6 50 -8 q-10 -32 -50 8" fill="#f2c230"/><rect x="170" y="110" width="34" height="30" rx="4" fill="#8a8a8a"/><path d="M176 110 v-10 a11 11 0 0 1 22 0 v10" stroke="#8a8a8a" stroke-width="6" fill="none"/></svg>');},
- tukor(){
-  const mirror=(h)=>'<svg class="fig" viewBox="0 0 320 380" style="max-width:'+h+'px"><defs><linearGradient id="mir2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef5fc"/><stop offset=".5" stop-color="#a9c0d8"/><stop offset="1" stop-color="#e2edf8"/></linearGradient><linearGradient id="mgold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbe08a"/><stop offset=".5" stop-color="#c9962a"/><stop offset="1" stop-color="#8a6014"/></linearGradient></defs><ellipse cx="160" cy="190" rx="140" ry="175" fill="url(#mir2)" stroke="url(#mgold)" stroke-width="16"/><path d="M80 110 q40 -60 100 -70" stroke="#fff" stroke-width="10" fill="none" opacity=".7" stroke-linecap="round"/></svg>';
-  if(!S.tukor){panel('Tükör','<p>Egy elszánt szabadulóművész néz vissza rád a tükörből.</p>'+mirror(280));return;}
-  let n=0;
-  const AB='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-  const rows=()=>'<div class="cwrow"><span class="cwl">titkos</span>'+[...AB].map(c=>`<span class="cwt">${c}</span>`).join('')+'</div><div class="cwrow"><span class="cwl">igazi</span>'+[...AB].map((c,i)=>`<span class="cwp">${AB[(i-n+26)%26]}</span>`).join('')+'</div>';
-  const html='<p>A levelet a tükör elé tartod... <b>a tükörben már olvasható – de titkosírással írták!</b></p><div class="paper" style="text-align:center">'+esc(LEVEL_KEY)+'<br><b style="letter-spacing:3px;font-size:1.15em">'+esc(LEVEL_CODE)+'</b></div>'+
-   '<div class="cw"><div class="cwhead"><b>Titkosírás-tárcsa</b> · eltolás: <button class="btn ghost hsw" id="cwm" aria-label="eltolás csökkentése">◀</button><b id="cwn">0</b><button class="btn ghost hsw" id="cwp" aria-label="eltolás növelése">▶</button></div><div class="cwbox" id="cwr">'+rows()+'</div><p class="small">Keresd meg a felső sorban a titkos betűt – alatta van az igazi.</p><p class="small">💡 <b>Segítség:</b> a titkosírásban nincsenek ékezetek, ezért az üzenetben pl. Á helyett A, Ö helyett O áll. Megfejtés után gondold hozzá az ékezeteket!</p></div>';
-  panel('Tükör',html,pb=>{const upd=d=>{n=(n+d+26)%26;$('cwn').textContent=n;$('cwr').innerHTML=rows();sfx.click();};$('cwm').onclick=()=>upd(-1);$('cwp').onclick=()=>upd(1);});},
- polc(){
-  const sh=[['kék','piros','zöld','barna','piros','sárga','lila'],['zöld','piros','kék','piros','barna','sárga','piros','zöld','piros'],['barna','piros','kék','zöld','piros','sárga']];
-  const fl=['„Óraművek és fogaskerekek” – Drosselmeyer kedvence.','„Hogyan törjünk diót elegánsan?” Érdekes, de nem segít.','Egy atlasz az Édességek birodalmáról.','„Egér–magyar szótár”. Hmm, gyanús...','Egy balettkönyv, tele piruett-rajzokkal.','Üres napló, csak a dátumok vannak benne.'];
-  let h='<p>Három polc, tele könyvekkel. Koppints egy könyvre, hogy kihúzd.</p>';
-  sh.forEach((row,r)=>{h+='<div class="shelf">';row.forEach((c,i)=>{const w=30+((i*5+r*3)%14),hh=70+((i*11+r*7)%24);const out=r===1&&i===6&&S.konyv;h+=`<button class="book${out?' out':''}" data-r="${r}" data-i="${i}" style="width:${w}px;height:calc(${hh}px * var(--bk,1));background:${COL[c]}" aria-label="${c} könyv"></button>`;});h+='</div>';});
-  panel('Könyvespolc',h,pb=>pb.querySelectorAll('.book').forEach(b=>b.onclick=()=>{const r=+b.dataset.r,i=+b.dataset.i;if(r===1&&i===6){if(!S.konyv){S.konyv=true;letter('Ó');give('kotta');save();b.classList.add('out');room();setTimeout(()=>panel('Könyvespolc','<p>Kihúzod a könyvet... <b>mögötte egy aranybetű csillog</b>, a könyvből pedig egy összehajtott kotta hullik ki!</p><div style="display:flex;justify-content:center;gap:14px;align-items:center"><div class="tile" style="width:60px;height:72px;font-size:40px">Ó</div><div style="width:90px">'+ITEMS.kotta.svg+'</div></div>'),400);}else toast('Ez az a könyv, ami mögött az Ó volt.');return;}b.classList.add('out');setTimeout(()=>b.classList.remove('out'),900);sfx.click();toast(fl[(r*7+i)%fl.length]);}));},
- tabla(){
-  const g='<svg class="fig" viewBox="0 0 640 380"><defs>'+SYM+'<linearGradient id="slate" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a5a48"/><stop offset="1" stop-color="#243a2e"/></linearGradient></defs><rect width="640" height="380" rx="10" fill="#7a4a2a"/><rect x="16" y="16" width="608" height="348" fill="url(#slate)"/>'+BOARD(56,40,1,'#e8f0e0')+'</svg>';
-  panel('Krétatábla',g+'<p class="small">Figyelj jól: nem minden képen ugyanannyi minden van!</p>');},
- szef(){
-  if(S.szef){panel('Széf','<p>A széf nyitva és üres.</p>');return;}
-  let v='';panel('Széf','<p>Háromjegyű kódot vár.</p><div class="disp" id="sd">___</div><div class="keys">'+[1,2,3,4,5,6,7,8,9,'C',0,'OK'].map(k=>`<button data-k="${k}">${k}</button>`).join('')+'</div>',pb=>pb.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;sfx.click();if(k==='C')v='';else if(k==='OK'){if(v==='583'){S.szef=true;give('lampa');letter('T');room();panel('Széf','<p><b>Pittyen, és kinyílik a széf!</b> Benne egy aranybetű és a Cukortündér csillagos varázspálcája!</p><div style="display:flex;justify-content:center;gap:14px;align-items:center"><div class="tile" style="width:60px;height:72px;font-size:40px">T</div><div style="width:90px">'+ITEMS.lampa.svg+'</div></div>');return;}sfx.no();toast('Hibás kód! A kijelző pirosan villan.');v='';}else if(v.length<3)v+=k;$('sd').textContent=(v+'___').slice(0,3);}));},
- ablak(){
-  let g='<svg class="fig" viewBox="0 0 600 380"><defs><linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1a46"/><stop offset="1" stop-color="#2d5a9e"/></linearGradient></defs><rect width="600" height="380" rx="10" fill="#6b3f22"/><rect x="16" y="16" width="568" height="348" fill="url(#sky2)"/><circle cx="470" cy="80" r="36" fill="#fff6c8"/>';
-  for(let i=0;i<26;i++)g+=`<circle cx="${30+(i*97)%540}" cy="${30+(i*53)%170}" r="${1+(i%3)}" fill="#fff" opacity=".8"/>`;
-  g+='<path d="M16 290 Q160 250 300 280 T584 270 V364 H16Z" fill="#eef5ff"/>';
-  [[110,342,1.65,1],[210,338,1.72,-1],[452,342,1.6,1]].forEach(([x,y,k,f],i)=>g+=`<g transform="translate(${x} ${y}) scale(${k*f} ${k})">${balerina(i)}</g>`);
-  g+='<rect x="292" y="16" width="16" height="348" fill="#6b3f22"/><rect x="16" y="186" width="568" height="14" fill="#6b3f22"/>';
-  if(S.uvAblak)g+='<g font-family="Caveat" fill="#e2c8ff" style="filter:drop-shadow(0 0 6px #a070ff)" font-size="24"><text x="30" y="46">Pontban annyi órakor kezdtem el a rejtegetést,</text><text x="30" y="74">ahány balerina táncol odakint a hóban.</text><text x="30" y="102">Annyiszor 20 percig dolgoztam,</text><text x="30" y="130">ahány zokni lóg a kandallón.</text><text x="30" y="160">Állítsd az órát arra az időre, amikor végeztem,</text><text x="572" y="232" text-anchor="end">és a bagoly megszólal!</text></g>';
-  g+='</svg>';
-  const canSnow=!S.kand&&!has('hogolyo');
-  panel('Ablak',(S.uvAblak?'<p>A pálca fényében <b>lila betűk</b> jelennek meg az üvegen!</p>':'<p>Odakint a hóban balerinák táncolnak, körülöttük hópelyhek szállingóznak. Az üveg kicsit párás, mintha valaki rajzolt volna rá...</p>')+g+(canSnow?'<button class="btn ghost" id="wOpen">❄️ Kinyitom az ablakot</button>':''),pb=>{const b=$('wOpen');if(b)b.onclick=()=>{sfx.click();give('hogolyo');panel('Ablak','<p>Kinyitod az ablakot, és hideg, friss levegő áramlik be. A párkányon vastagon áll a hó – <b>gyúrsz belőle egy szép, nagy hógolyót.</b></p><div style="width:110px;margin:0 auto">'+ITEMS.hogolyo.svg+'</div><p class="small">A hógolyó bekerült a tárgyaid közé.</p>');};});},
- kandallo(){
-  let g='<svg class="fig" viewBox="0 0 600 360"><rect width="600" height="360" fill="#6e1f2d"/><rect x="40" y="110" width="520" height="250" rx="8" fill="#b9a48a"/><path d="M150 360 V230 Q300 140 450 230 V360Z" fill="#2a1610"/>';
-  g+='<g transform="translate(300 262)"><rect x="-26" y="-30" width="52" height="58" rx="6" fill="#4a2f1a" stroke="#c9962a" stroke-width="3"/><text x="0" y="16" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="44" fill="#f2c230">Ö</text></g>';
-  g+='<rect x="200" y="330" width="200" height="18" rx="8" fill="#5a3a22"/><rect x="225" y="316" width="150" height="16" rx="8" fill="#7a4a2a"/>';
-  if(!S.kand)g+='<path d="M210 336 Q228 250 268 214 Q262 290 300 300 Q306 236 346 196 Q360 280 392 336Z" fill="#ff8a1a"/><path d="M240 336 Q256 286 284 266 Q290 306 312 310 Q318 280 344 262 Q352 306 356 336Z" fill="#ffd84a"/>';
-  else g+='<path d="M268 312 q-14 -30 4 -56 q16 -24 0 -50 M328 312 q14 -34 -4 -60 q-14 -22 4 -46" stroke="#e8e0e4" stroke-width="7" fill="none" opacity=".45" stroke-linecap="round"/>';
-  g+='<rect x="20" y="80" width="560" height="40" rx="8" fill="#6b3f22"/><rect x="40" y="120" width="520" height="16" fill="#1e0e08"/>';
-  SOCKS.forEach((c,i)=>{g+=`<g transform="translate(${90+i*120} 136) scale(2)">${sock(i,'p')}</g>`;});
-  g+='</svg>';
-  panel('Kandalló',(S.kand?'<p><b>Sssss!</b> A tűz kialudt, és a kandalló hátfalán ott az <b>aranybetű</b>, amit a lángok rejtettek. Magadhoz vetted!</p>':'<p>Ropog a tűz. A lángok mögött, a kandalló hátfalán <b>mintha megcsillanna valami</b>... de túl forró, nem nyúlhatsz be.</p>')+g);},
- ora(){
-  const draw=()=>{const ha=((S.ora.h%12)+S.ora.m/60)*30*Math.PI/180,ma=S.ora.m*6*Math.PI/180;let g='<svg class="fig" viewBox="0 0 300 300" style="max-width:240px"><circle cx="150" cy="150" r="140" fill="#6b3f22"/><circle cx="150" cy="150" r="124" fill="#fff6dc" stroke="#c9962a" stroke-width="6"/>';
-   for(let i=1;i<=12;i++){const a=i*Math.PI/6;g+=`<text x="${150+Math.sin(a)*100}" y="${150-Math.cos(a)*100+9}" text-anchor="middle" font-family="Nunito" font-size="26" font-weight="600" fill="#5a3a20">${i}</text>`;}
-   g+=`<line x1="150" y1="150" x2="${150+Math.sin(ha)*58}" y2="${150-Math.cos(ha)*58}" stroke="#c8243c" stroke-width="9" stroke-linecap="round"/><line x1="150" y1="150" x2="${150+Math.sin(ma)*96}" y2="${150-Math.cos(ma)*96}" stroke="#2a4f9e" stroke-width="6" stroke-linecap="round"/><circle cx="150" cy="150" r="8" fill="#5a3a20"/></svg>`;return g;};
-  const html=()=>(S.oraOk?'<p><b>Huhú!</b> Az óra tetején ülő bagoly vidáman pislog rád.</p>':'<p>Drosselmeyer órája áll, a tetején egy kis bagoly ül. A mutatókat te állíthatod be.</p>')+draw()+(S.oraOk?'':'<div class="hands"><div><b style="color:#c8243c">● Kis mutató (óra)</b><br><button class="btn ghost" data-a="h-" aria-label="kis mutató vissza">◀</button><button class="btn ghost" data-a="h+" aria-label="kis mutató előre">▶</button></div><div><b style="color:#2a4f9e">● Nagy mutató (perc)</b><br><button class="btn ghost" data-a="m-" aria-label="nagy mutató vissza">◀</button><button class="btn ghost" data-a="m+" aria-label="nagy mutató előre">▶</button></div></div>');
-  const bind=pb=>pb.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;sfx.click();if(a==='h+')S.ora.h=S.ora.h%12+1;if(a==='h-')S.ora.h=(S.ora.h+10)%12+1;if(a==='m+')S.ora.m=(S.ora.m+5)%60;if(a==='m-')S.ora.m=(S.ora.m+55)%60;save();
-   if(S.ora.h===4&&S.ora.m===20){S.oraOk=true;letter('R');save();room();setTimeout(()=>panel('Falióra','<p><b>Huhú! Huhú!</b> A kis bagoly vidáman kitárja a szárnyát, huhog egyet, és a csőréből kipottyan egy aranybetű.</p><div class="tile" style="width:60px;height:72px;font-size:40px;margin:0 auto">R</div>'),300);}else{pb.innerHTML=html();bind(pb);}room();});
-  panel('Falióra',html(),bind);},
- ajto(){
-  if(S.done){showEnd();return;}
-  const pick=[];const letters=S.letters.slice().sort((a,b)=>'ŐTRIÖDÓ'.indexOf(a)-'ŐTRIÖDÓ'.indexOf(b));
-  const html=()=>`<p>A varázszáron hét üres mező világít. ${S.letters.length<7?'<b>Még nincs meg mind a hét aranybetű.</b>':'Rakd ki az ajándékod nevét!'}</p><div class="slots">${[0,1,2,3,4,5,6].map(i=>`<div class="tile${pick[i]==null?' empty':''}">${pick[i]!=null?letters[pick[i]]:'?'}</div>`).join('')}</div><div class="pick">${letters.map((l,i)=>`<button class="tile${pick.includes(i)?' used':''}" data-l="${i}">${l}</button>`).join('')}</div><button class="btn ghost" id="dBack">⌫ Vissza</button>`;
-  const bind=pb=>{pb.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{if(pick.length>=7)return;pick.push(+b.dataset.l);sfx.click();if(pick.length===7){const w=pick.map(i=>letters[i]).join('');if(w==='DIÓTÖRŐ'){S.done=true;save();sfx.win();setTimeout(()=>{$('panel').classList.remove('on');room();showEnd();},700);}else{sfx.no();toast('A zár megrázkódik, de nem nyílik. Próbáld más sorrendben!');setTimeout(()=>{pick.length=0;pb.innerHTML=html();bind(pb);},900);}}pb.innerHTML=html();bind(pb);});const bk=$('dBack');if(bk)bk.onclick=()=>{pick.pop();pb.innerHTML=html();bind(pb);};};
-  panel('Varázszár',html(),bind);}
-};
-
-/* ---------- tippek ---------- */
-const STEPS=[
- {k:'fiok',t:'Íróasztal fiókja',av:()=>true,dn:()=>S.fiok,h:['Olvasd el a levelet az íróasztalon – az utóiratban fontos dolog áll.','A falon három díszkatona lóg. Nézd meg az érmeiket (a csillagokat) és a kabátjukon a gombokat.','1 érem: Kristóf, 4 gomb. 2 érem: Hugó, 7 gomb. 3 érem: Ferdinánd, 2 gomb. A kód: 472.']},
- {k:'fa',t:'Karácsonyfa',av:()=>S.fiok,dn:()=>S.faOk,h:['A fiókban talált díszkártya a karácsonyfáról szól. Koppints a fára, és a díszekre koppintva változtasd a színüket.','Az arany legalul van. Mivel a piros nem érintheti az aranyat, nem lehet a 3. helyen.','Fentről lefelé: piros, zöld, kék, arany.']},
- {k:'doboz',t:'Ajándékdoboz',av:()=>S.faOk,dn:()=>S.doboz,h:['Amikor a fa csillaga kigyulladt, leesett valami. Nézd meg a tárgyaidat!','Válaszd ki a rézkulcsot, aztán koppints a fa alatti ajándékdobozra.']},
- {k:'tukor',t:'Furcsa levél',av:()=>S.doboz,dn:()=>S.tukor,h:['A dobozban talált levél írása furcsa... mintha fordítva írták volna.','A szobában van valami, ami mindent megfordít. Válaszd ki a levelet, és koppints a kandalló fölötti tükörre.']},
- {k:'konyv',t:'Titkos üzenet',av:()=>S.tukor,dn:()=>S.konyv,h:['A tükörben olvasható üzenet eltolt ábécével van titkosítva. A kulcs: ahány díszkatona vigyáz a szobára – nézd meg a falon!','3 díszkatona van, tehát minden betűt 3-mal kell visszatolni: D→A, E→B, F→C... A tükörnél lévő titkosírás-tárcsán állítsd az eltolást 3-ra, és olvasd le az igazi betűket.','Az üzenet: MÁSODIK POLC, HARMADIK PIROS KÖNYV. A középső polcon balról a harmadik piros könyvet húzd ki.']},
- {k:'zene',t:'Zenedoboz',av:()=>S.konyv,dn:()=>S.zene,h:['A könyv mögül egy kotta került elő. Az íróasztalon álló zenedobozhoz tartozik!','Koppints a zenedobozra, és jegyezd meg jól a kotta színeit balról jobbra. Utána a kotta eltűnik, és fejből kell lejátszanod. Bármikor megnézheted újra.','A sorrend: kék, rózsaszín, kék, lila, arany, zöld.']},
- {k:'szef',t:'Széf',av:()=>true,dn:()=>S.szef,h:['A krétatáblán egy rejtvény van, a széf pedig a könyvespolc alján. Figyelj: néhány képen KÉT dió, cukorka vagy egér van!','Az első sorban három dió együtt 12, tehát egy dió 4. A második sorban egy dió és KÉT cukorka 10 – ebből kijön a cukorka. Utána a harmadik sorból az egér.','Dió = 4, cukorka = 3, egér = 5. A kód sorrendje: egér (5), KÉT dió (8), cukorka (3). A kód: 583.']},
- {k:'uv',t:'Varázspálca',av:()=>S.szef,dn:()=>S.uvAblak,h:['A széfben talált varázspálca fénye a láthatatlan írást mutatja meg.','Az ablaküveg kicsit párás, mintha írtak volna rá. Válaszd ki a pálcát, és koppints az ablakra.']},
- {k:'tuz',t:'Kandalló',av:()=>true,dn:()=>S.kand,h:['A kandalló lángjai mögött csillog valami. Valahogy el kellene oltani a tüzet!','Odakint rengeteg a hó... Nyisd ki az ablakot!','Gyúrj hógolyót az ablakpárkányon lévő hóból, válaszd ki, és koppints vele a kandallóra.']},
- {k:'ora',t:'Falióra',av:()=>S.uvAblak,dn:()=>S.oraOk,h:['Az ablakon megjelent írás az órára vonatkozik: ki kell számolnod, mikor végzett keresztapa a rejtegetéssel.','Számold meg a hóban táncoló balerinákat (ennyi órakor kezdett), és a zoknikat a kandallón (annyiszor 20 percig dolgozott). Vigyázz: ha egy óránál több jön ki, a kis mutató is továbblép!','3 balerina: 3 órakor kezdett. 4 zokni × 20 perc = 80 perc, vagyis 1 óra 20 perc. Ezért 4 óra 20 percre kell állítani: a kis (piros) mutató a 4-re, a nagy (kék) mutató is a 4-re mutasson.']},
- {k:'ajto',t:'Varázszár',av:()=>S.letters.length===7,dn:()=>S.done,h:['Megvan mind a hét betű! Koppints az ajtóra.','Nézd meg az üres üvegburát a kandallón: oda kerül majd az ajándékod. Rakd ki: DIÓTÖRŐ!']}
-];
-const TAP2STEP={asztal:'fiok',portrek:'fiok',levelke:'fiok',fa:'fa',ajandek:'doboz',tukor:()=>S.tukor?'konyv':'tukor',polc:'konyv',zene:'zene',tabla:'szef',szef:'szef',kandallo:'tuz',ablak:()=>!S.uvAblak&&S.szef?'uv':(S.uvAblak&&!S.oraOk?'ora':'tuz'),ora:'ora',ajto:'ajto',bura:'ajto'};
-let lastStep=null;
-function showHint(want){
- const open=STEPS.filter(s=>s.av()&&!s.dn()),done=STEPS.filter(s=>s.dn());
- const prog=done.length||open.length?'<div class="hprog">'+done.map(s=>`<span class="hc ok">✓ ${s.t}</span>`).join('')+open.map(s=>`<span class="hc open">• ${s.t}</span>`).join('')+'</div>':'';
- if(!open.length){$('hintTxt').innerHTML=prog+'<p>Minden feladat kész, nincs szükséged tippre!</p>';$('hintBtns').innerHTML='';$('hint').classList.add('on');return;}
- const st=open.find(s=>s.k===want)||open.find(s=>s.k===lastStep)||open[0];
- const l=S.hl[st.k]||0;
- $('hintTxt').innerHTML=prog+`<p style="margin:6px 0">Tipp ehhez: <b>${esc(st.t)}</b></p>`+(l===0?'<p>Biztosan kérsz tippet? A végén kiderül, hány tippet használtál.</p>':'<p style="text-align:left">'+st.h.slice(0,l).map((t,i)=>`<b>${i+1}.</b> ${esc(t)}`).join('<br><br>')+'</p>');
- let b=l<st.h.length?`<button class="btn" id="more">${l===0?'Mutasd a tippet':'Kérek még egy tippet'}</button>`:'';
- if(open.length>1)b+='<p class="small" style="margin:10px 0 2px">Másik feladathoz kérsz tippet?</p><div>'+open.filter(o=>o!==st).map(o=>`<button class="btn ghost hsw" data-k="${o.k}">${esc(o.t)}</button>`).join('')+'</div>';
- $('hintBtns').innerHTML=b;
- const m=$('more');if(m)m.onclick=()=>{S.hl[st.k]=l+1;S.hints++;save();showHint(st.k);};
- $('hintBtns').querySelectorAll('.hsw').forEach(x=>x.onclick=()=>{sfx.click();showHint(x.dataset.k);});
- $('hint').classList.add('on');
-}
-$('hintBtn').onclick=()=>{audio();showHint();};
-
-/* ---------- vége ---------- */
-function showEnd(){
- const corner='<svg class="corner" viewBox="0 0 46 46"><path d="M4 42 V10 Q4 4 10 4 H42" stroke="#c9962a" stroke-width="3" fill="none"/><path d="M10 36 V16 Q10 10 16 10 H36" stroke="#c9962a" stroke-width="1.5" fill="none"/><circle cx="10" cy="10" r="4" fill="#c8243c"/><path d="M18 18 l4 -8 4 8 -4 3z" fill="#2f8a4a"/></svg>';
- const seal='<svg class="seal" viewBox="0 0 100 110"><path d="M30 70 L20 108 L36 98 L44 110 L50 74Z M70 70 L80 108 L64 98 L56 110 L50 74Z" fill="#c8243c"/>'+Array.from({length:16},(_,i)=>{const a=i/16*Math.PI*2;return `<circle cx="${50+Math.cos(a)*36}" cy="${46+Math.sin(a)*36}" r="9" fill="#d99a2b"/>`;}).join('')+'<circle cx="50" cy="46" r="36" fill="#f2c230"/><circle cx="50" cy="46" r="29" fill="none" stroke="#a8780c" stroke-width="2" stroke-dasharray="3 3"/><g transform="translate(50 50) scale(.42)">'+deer(0,0,1,5,false)+'</g></svg>';
- const d=new Date(),ho=['január','február','március','április','május','június','július','augusztus','szeptember','október','november','december'][d.getMonth()];
- $('endH').textContent='Megtaláltad az ajándékot!';
- $('endP').textContent='Kitárul az ajtó: a kis szobában, aranyszalaggal átkötve keresztapa ajándéka vár – egy gyönyörű, kézzel faragott Diótörő! A helye már készen áll a kandallón, az üvegbura alatt.';
- $('cert').innerHTML=corner.replace('class="corner"','class="corner tl"')+corner.replace('class="corner"','class="corner tr"')+corner.replace('class="corner"','class="corner bl"')+corner.replace('class="corner"','class="corner br"')+
-  `<p class="ck">OKLEVÉL</p><h3>A Diótörő varázsa</h3><p class="lead">Ezt az oklevelet büszkén kapja</p><div class="who">${esc(nm())}</div>
-  <p class="txt">aki karácsony estéjén megfejtette Drosselmeyer keresztapa összes rejtvényét, megtalálta mind a hét aranybetűt, és rátalált a karácsonyi ajándékára.</p>
-  <div class="stats"><span>⏱ Idő: ${fmt(S.el)}</span><span>💡 Tippek: ${S.hints}</span></div>
-  <div class="foot">${seal}<div class="signat"><svg class="sigsvg" viewBox="0 0 260 72" aria-label="Drosselmeyer aláírása"><text x="132" y="46" text-anchor="middle" font-family="Dancing Script, cursive" font-weight="700" font-size="42" fill="#2a2a6a" transform="rotate(-4 132 40)">Drosselmeyer</text><path d="M34 60 C84 70 168 50 226 57 C238 59 242 50 232 47" stroke="#2a2a6a" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg><div class="sigline"></div><small>Drosselmeyer keresztapa</small><small>${d.getFullYear()}. ${ho} ${d.getDate()}.</small></div></div>`;
- $('end').classList.add('on');$('end').scrollTop=0;
-}
-$('again').onclick=()=>{S=fresh();save();$('end').classList.remove('on');setSel(null);room();renderInv();intro();};
-
-/* ---------- indítás ---------- */
-function introArt(){let g='';for(let i=0;i<14;i++)g+=`<g transform="translate(${(i*83)%560} ${(i*29)%120+8})" opacity=".7"><path d="M0 -6 V6 M-5 -3 L5 3 M-5 3 L5 -3" stroke="#e8a0c8" stroke-width="1.6"/></g>`;
- g+='<ellipse cx="280" cy="162" rx="240" ry="12" fill="#fbe3ee"/>'+deer(205,104,.92,5,false);
- g+='<g transform="translate(330 166) scale(.82)"><path d="M-3 0 l-4 -40 M3 0 l14 -36" stroke="#f6d2b0" stroke-width="6" stroke-linecap="round"/><ellipse cx="0" cy="-44" rx="40" ry="11" fill="#ffd0e6"/><ellipse cx="0" cy="-47" rx="32" ry="7" fill="#fff"/><rect x="-9" y="-84" width="18" height="40" rx="7" fill="#ff8ac0"/><path d="M-8 -78 q-26 -20 -10 -44 M8 -78 q26 -20 10 -44" stroke="#f6d2b0" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="0" cy="-96" r="12" fill="#f6d2b0"/><path d="M-12 -100 q12 -16 24 0" fill="#8a5530"/><path d="M-8 -108 l4 -6 4 5 4 -5 4 6" stroke="#ffd84a" stroke-width="2.5" fill="none"/></g>';
- g+='<use href="#sGold" x="262" y="10" width="34" height="34"/><defs>'+SYM+'</defs>';$('introsvg').innerHTML=g;}
-function intro(){introArt();
- const b=$('introBtns');b.innerHTML='';
- const ni=$('nameIn'),box=ni.parentNode;ni.value=S.name||PRE;box.style.display=(S.started&&!S.done)?'none':'';
- const go=f=>{audio();if(f){const n=ni.value.trim().replace(/\s+/g,' ').slice(0,20);if(!n){box.style.display='';box.classList.remove('bad');void box.offsetWidth;box.classList.add('bad');ni.focus();toast('Előbb írd be a neved!');return;}S=fresh();S.name=n;}goFS();S.started=true;save();$('intro').classList.remove('on');room();renderInv();startTimer();musStart();setTimeout(()=>toast('Kezdd az íróasztalon heverő levéllel!'),600);};
- if(S.started&&!S.done){const x=document.createElement('button');x.className='btn';x.textContent='Folytatom ('+S.letters.length+'/7 betű)';x.onclick=()=>go(false);b.appendChild(x);const y=document.createElement('button');y.className='btn ghost';y.textContent='Új játék';y.onclick=()=>{if(box.style.display==='none'){box.style.display='';ni.value='';ni.focus();return;}go(true);};b.appendChild(y);}
- else{const x=document.createElement('button');x.className='btn red';x.textContent='Kezdjük! 🔑';x.onclick=()=>go(true);b.appendChild(x);}
- ni.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ni.blur();const x=b.querySelector('.btn.red')||b.querySelector('.btn.ghost');if(x)x.click();}};
- $('intro').classList.add('on');
-}
-try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}
-if(/[?&]teszt=1/.test(location.search))window.__t={S:()=>S,OPEN,useOn,tap,setSel};
-room();renderInv();intro();
+const sn=$('snow');let h='';
+for(let i=0;i<40;i++){const s=2+(i%4)*1.5;h+=`<i style="left:${(i*37)%100}%;width:${s}px;height:${s}px;--dx:${(i%2?1:-1)*(10+i%30)}px;animation-duration:${7+(i%6)*1.3}s;animation-delay:-${(i*.9)%9}s"></i>`;}
+sn.innerHTML=h;
+const env=$('env'),L=$('letter');
+function openIt(){if(env.classList.contains('open')){L.classList.add('on');return;}env.classList.add('open');$('sub').textContent='A levelet bármikor újra elolvashatjátok.';setTimeout(()=>{L.classList.add('on');$('close').focus();},1200);}
+env.addEventListener('click',openIt);
+$('close').addEventListener('click',()=>{L.classList.remove('on');env.focus();});
+L.addEventListener('click',e=>{if(e.target===L)L.classList.remove('on');});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')L.classList.remove('on');});
 }
 </script>
 </body>
